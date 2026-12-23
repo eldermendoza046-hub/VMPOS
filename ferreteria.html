@@ -66,6 +66,16 @@
                 background: #fff;
             }
             .etiqueta-item svg { max-width: 100%; height: auto; }
+            thead { display: table-header-group; }
+            tfoot { display: table-footer-group; }
+            tr, .resumen-totales-credito, .bloque-retiro-credito {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            h1, h2, h3, .titulo-seccion-print {
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
         }
         #print-area { display: none; }
     </style>
@@ -3613,8 +3623,9 @@
                             <td style="border:1px solid #000; padding:4px 6px; text-align:right;">Q${(cant * pre).toFixed(2)}</td>
                         </tr>`;
                     }).join('');
-                    return `<div style="margin-bottom:10px; page-break-inside:avoid; ${rAnul ? 'opacity:0.7;' : ''}">
-                        <div style="background:${rAnul ? '#fee2e2' : '#e2e8f0'}; border:1px solid #000; border-bottom:none; padding:5px 8px; font-weight:bold; display:flex; justify-content:space-between; font-size:11px;">
+                    const evitarCorteRetiro = (r.det || []).length <= 15;
+                    return `<div class="${evitarCorteRetiro ? 'bloque-retiro-credito' : ''}" style="margin-bottom:10px; ${rAnul ? 'opacity:0.7;' : ''}">
+                        <div class="titulo-seccion-print" style="background:${rAnul ? '#fee2e2' : '#e2e8f0'}; border:1px solid #000; border-bottom:none; padding:5px 8px; font-weight:bold; display:flex; justify-content:space-between; font-size:11px;">
                             <span>RETIRO #${idx + 1} · FECHA Y HORA: ${escaparAtributoHtml(r.fecha || '---')}${r.ticket ? ` · VALE #${r.ticket}` : ''}${rAnul ? ' [ANULADO]' : ''}</span>
                             <span style="${rAnul ? 'text-decoration:line-through;' : ''}">SUBTOTAL: Q${subR.toFixed(2)}</span>
                         </div>
@@ -3653,7 +3664,7 @@
                     </table>`
                     : '<div style="border:1px dashed #000; padding:6px; font-size:11px;">SIN ABONOS REGISTRADOS HASTA LA FECHA.</div>';
 
-                pa.innerHTML = `<div style="width:100%; max-width:185mm; margin:0 auto; font-family:Arial,sans-serif; font-size:12px; padding:8mm; color:#000; text-transform:uppercase;">
+                pa.innerHTML = `<style>@page { margin: 10mm 8mm; }</style><div style="width:100%; max-width:190mm; margin:0 auto; font-family:Arial,sans-serif; font-size:12px; padding:0; color:#000; text-transform:uppercase;">
                     <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:10px;">
                         ${bloqueLogoHTML(true)}
                         <b style="font-size:20px">${escaparAtributoHtml(nombreNegocio)}</b><br>
@@ -3662,30 +3673,26 @@
                         <span style="font-size:10px;">EMITIDO: ${impresoEl}</span>
                     </div>
 
-                    <div style="border:2px solid #000; background:#f8fafc; padding:8px 12px; margin-bottom:12px; font-size:12px; line-height:1.45;">
+                    <div style="border:2px solid #000; background:#f8fafc; padding:8px 12px; margin-bottom:12px; font-size:12px; line-height:1.45; page-break-inside:avoid; break-inside:avoid;">
                         <div><b>CLIENTE:</b> ${escaparAtributoHtml(c.cliente)}${c.telefono ? ` &nbsp;|&nbsp; <b>TEL:</b> ${escaparAtributoHtml(c.telefono)}` : ''}</div>
                         ${c.direccion ? `<div><b>DIRECCIÓN:</b> ${escaparAtributoHtml(c.direccion)}</div>` : ''}
                         <div><b>APERTURA:</b> ${escaparAtributoHtml(c.fecha || '---')}${vencFmt ? ` &nbsp;|&nbsp; <b>FECHA LÍMITE:</b> ${vencFmt}` : ''} &nbsp;|&nbsp; <b>ESTADO:</b> ${estadoTxt}${esAnulado && c.fecha_anulacion ? ` (${escaparAtributoHtml(c.fecha_anulacion)})` : ''}</div>
                     </div>
 
-                    <div style="font-weight:900; font-size:12px; margin-bottom:6px; border-bottom:1px solid #000; padding-bottom:2px;">1. PRODUCTOS RETIRADOS AL CRÉDITO (${retirosActCount} ACTIVO(S))</div>
+                    <div class="titulo-seccion-print" style="font-weight:900; font-size:12px; margin-bottom:6px; border-bottom:1px solid #000; padding-bottom:2px;">1. PRODUCTOS RETIRADOS AL CRÉDITO (${retirosActCount} ACTIVO(S))</div>
                     ${retirosHTML}
 
-                    <div style="font-weight:900; font-size:12px; margin-top:12px; margin-bottom:4px; border-bottom:1px solid #000; padding-bottom:2px;">2. HISTORIAL DE ABONOS (${abonosActCount} ACTIVO(S))</div>
+                    <div class="titulo-seccion-print" style="font-weight:900; font-size:12px; margin-top:12px; margin-bottom:4px; border-bottom:1px solid #000; padding-bottom:2px;">2. HISTORIAL DE ABONOS (${abonosActCount} ACTIVO(S))</div>
                     ${abonosHTML}
 
-                    <div style="width:300px; margin-left:auto; margin-top:14px; border:2px solid #000; padding:8px 12px; font-size:12px; line-height:1.6;">
+                    <div class="resumen-totales-credito" style="width:300px; margin-left:auto; margin-top:14px; border:2px solid #000; padding:8px 12px; font-size:12px; line-height:1.6; page-break-inside:avoid; break-inside:avoid;">
                         <div style="display:flex; justify-content:space-between;"><span>TOTAL ACUMULADO:</span><b>Q${(parseFloat(c.total)||0).toFixed(2)}</b></div>
                         <div style="display:flex; justify-content:space-between;"><span>TOTAL ABONADO:</span><b>Q${(parseFloat(c.abonado)||0).toFixed(2)}</b></div>
                         ${ultimoAbono !== null ? `<div style="display:flex; justify-content:space-between; border-top:1px dashed #000; padding-top:2px;"><span>ABONO HOY:</span><b>Q${Number(ultimoAbono).toFixed(2)}</b></div>` : ''}
                         <div style="display:flex; justify-content:space-between; border-top:2px solid #000; margin-top:4px; padding-top:4px; font-size:15px;"><b>SALDO PENDIENTE:</b><b>Q${saldoActual.toFixed(2)}</b></div>
                     </div>
 
-                    <div style="margin-top:34px; display:flex; justify-content:space-around; text-align:center; font-size:11px;">
-                        <div>_____________________________<br>FIRMA DEL CLIENTE</div>
-                        <div>_____________________________<br>DESPACHO / CAJA</div>
-                    </div>
-                    <div style="text-align:center; margin-top:16px; font-weight:bold; font-size:11px;">${escaparAtributoHtml(mensajeGracias)}</div>
+                    <div style="text-align:center; margin-top:16px; font-weight:bold; font-size:11px; page-break-inside:avoid; break-inside:avoid;">${escaparAtributoHtml(mensajeGracias)}</div>
                 </div>`;
             } else {
                 const retirosTermHTML = retiros.map((r, idx) => {
