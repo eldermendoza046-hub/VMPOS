@@ -200,22 +200,51 @@
 
                 <div id="campos-credito-venta" class="hidden space-y-2 mb-4 bg-slate-800 p-3 rounded-2xl border border-orange-500/50">
                     <div>
-                        <label class="block text-[9px] uppercase font-black text-orange-300 mb-1">Cliente *</label>
-                        <input type="text" id="cred-cliente-nombre" placeholder="Nombre completo del cliente *" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none uppercase">
+                        <label class="block text-[9px] uppercase font-black text-amber-300 mb-1">Operación de Crédito</label>
+                        <select id="modo-credito-select" onchange="toggleModoCredito()" class="w-full p-2.5 rounded-xl bg-slate-900 text-amber-300 font-black text-xs border border-amber-500/60 outline-none">
+                            <option value="NUEVO">➕ Nuevo Crédito (Crear folio nuevo)</option>
+                            <option value="EXISTENTE">🔗 Agregar a Folio Existente (Cuenta abierta)</option>
+                        </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+
+                    <div id="bloque-credito-nuevo" class="space-y-2">
                         <div>
-                            <label class="block text-[9px] uppercase font-black text-slate-300 mb-1">Teléfono / DPI</label>
-                            <input type="text" id="cred-cliente-tel" placeholder="Teléfono / DPI" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none">
+                            <label class="block text-[9px] uppercase font-black text-orange-300 mb-1">Cliente *</label>
+                            <input type="text" id="cred-cliente-nombre" placeholder="Nombre completo del cliente *" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none uppercase">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[9px] uppercase font-black text-slate-300 mb-1">Teléfono / DPI</label>
+                                <input type="text" id="cred-cliente-tel" placeholder="Teléfono / DPI" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] uppercase font-black text-amber-300 mb-1">Fecha límite de pago</label>
+                                <input type="date" id="cred-vencimiento" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none">
+                            </div>
                         </div>
                         <div>
-                            <label class="block text-[9px] uppercase font-black text-amber-300 mb-1">Fecha límite de pago</label>
-                            <input type="date" id="cred-vencimiento" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none">
+                            <label class="block text-[9px] uppercase font-black text-sky-300 mb-1">Dirección de entrega (Opcional)</label>
+                            <input type="text" id="cred-cliente-dir" placeholder="Dirección exacta de entrega (opcional)" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none uppercase">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-[9px] uppercase font-black text-sky-300 mb-1">Dirección de entrega (Opcional)</label>
-                        <input type="text" id="cred-cliente-dir" placeholder="Dirección exacta de entrega (opcional)" class="w-full p-3 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none uppercase">
+
+                    <div id="bloque-credito-existente" class="hidden space-y-2">
+                        <div>
+                            <label class="block text-[9px] uppercase font-black text-emerald-300 mb-1">Buscar cliente o folio abierto *</label>
+                            <input type="text" id="cred-buscar-existente" placeholder="🔍 Filtrar por nombre o #folio..." class="w-full p-2.5 rounded-xl bg-slate-900 text-white border border-slate-600 font-bold text-xs outline-none uppercase mb-1.5" oninput="poblarSelectCreditosActivos()">
+                            <select id="cred-existente-select" onchange="seleccionarCreditoExistente()" class="w-full p-2.5 rounded-xl bg-white text-slate-900 font-black text-xs outline-none"></select>
+                        </div>
+                        <div id="cred-existente-resumen" class="hidden bg-slate-900/90 border border-emerald-500/50 rounded-xl p-2.5 text-[11px] font-bold text-slate-200 space-y-0.5"></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[9px] uppercase font-black text-sky-300 mb-1">Dirección entrega hoy</label>
+                                <input type="text" id="cred-existente-dir" placeholder="Opcional / envío" class="w-full p-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] uppercase font-black text-amber-300 mb-1">Fecha límite de pago</label>
+                                <input type="date" id="cred-existente-venc" class="w-full p-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs outline-none">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -238,6 +267,7 @@
                         <option value="PENDIENTE">Pendientes</option>
                         <option value="VENCIDO">⚠️ Vencidos</option>
                         <option value="PAGADO">Pagados</option>
+                        <option value="ANULADO">🚫 Anulados</option>
                         <option value="TODOS">Todos</option>
                     </select>
                 </div>
@@ -499,26 +529,65 @@
         </div>
     </div>
 
-    <!-- MODAL ABONO A CRÉDITO -->
+    <!-- MODAL ABONO Y ESTADO DE CUENTA DETALLADO -->
     <div id="modal-abono" class="no-print fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[600] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border-4 border-orange-500 max-h-[90vh] overflow-y-auto">
-            <h3 class="text-xl font-black uppercase italic text-slate-900 mb-1">💵 Registrar Abono</h3>
-            <p id="abono-info-cliente" class="text-xs font-bold text-slate-600 mb-4"></p>
-
-            <div class="space-y-3 text-xs font-bold">
-                <input type="number" step="0.01" id="abono-monto" placeholder="Monto del abono Q" class="w-full p-3 border-2 rounded-xl text-2xl font-black text-emerald-700 outline-none">
-                <input type="text" id="abono-ref" placeholder="Referencia / Nota (Ej. Efectivo, Depósito)" class="w-full p-3 border-2 rounded-xl uppercase outline-none">
-                <button id="btn-confirmar-abono" onclick="confirmarAbono()" class="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-xl font-black uppercase shadow-lg">Guardar Abono e Imprimir</button>
+        <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border-4 border-orange-500 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-start gap-2 mb-2">
+                <div>
+                    <h3 class="text-xl font-black uppercase italic text-slate-900">📋 Estado de Cuenta y Abonos</h3>
+                    <p id="abono-info-cliente" class="text-xs font-bold text-slate-600 whitespace-pre-line mt-1"></p>
+                </div>
+                <button type="button" onclick="cerrarModalAbono()" class="text-2xl font-black text-slate-400 hover:text-slate-700 leading-none">✕</button>
             </div>
 
-            <div class="mt-5 border-t pt-3">
-                <h4 class="text-xs font-black uppercase text-slate-600 mb-2">Mercadería entregada</h4>
-                <div id="abono-detalle-items" class="text-xs space-y-1 max-h-36 overflow-y-auto bg-slate-50 p-3 rounded-xl border mb-3"></div>
-                <h4 class="text-xs font-black uppercase text-slate-600 mb-2">Historial de abonos</h4>
-                <div id="abono-historial-lista" class="text-xs space-y-1 max-h-36 overflow-y-auto bg-emerald-50 p-3 rounded-xl border"></div>
+            <div class="grid grid-cols-3 gap-2 my-3 text-center">
+                <div class="bg-slate-100 p-2.5 rounded-xl border">
+                    <div class="text-[9px] font-black uppercase text-slate-500">Total Compras</div>
+                    <b id="abono-kpi-total" class="text-base md:text-lg font-black text-slate-900">Q 0.00</b>
+                </div>
+                <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                    <div class="text-[9px] font-black uppercase text-emerald-700">Total Abonado</div>
+                    <b id="abono-kpi-abonado" class="text-base md:text-lg font-black text-emerald-700">Q 0.00</b>
+                </div>
+                <div class="bg-red-50 p-2.5 rounded-xl border border-red-200">
+                    <div class="text-[9px] font-black uppercase text-red-700">Saldo Pendiente</div>
+                    <b id="abono-kpi-saldo" class="text-base md:text-lg font-black text-red-600">Q 0.00</b>
+                </div>
             </div>
 
-            <button onclick="cerrarModalAbono()" class="w-full mt-4 bg-slate-200 py-3 rounded-xl font-black uppercase text-xs text-slate-700">Cerrar</button>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button type="button" id="btn-agregar-prod-desde-modal" onclick="agregarProductosDesdeModalCredito()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-400 py-2.5 px-3 rounded-xl font-black uppercase text-[11px] shadow">➕ Agregar Productos a este Folio</button>
+                <button type="button" onclick="imprimirEstadoCuentaDesdeModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-3 rounded-xl font-black uppercase text-[11px] shadow">🖨️ Imprimir Estado de Cuenta</button>
+                <button type="button" id="btn-anular-credito-desde-modal" onclick="anularCreditoDesdeModal()" class="hidden bg-red-600 hover:bg-red-700 text-white py-2.5 px-3 rounded-xl font-black uppercase text-[11px] shadow">🚫 Anular Crédito</button>
+            </div>
+
+            <div id="bloque-form-abono" class="space-y-2.5 text-xs font-bold bg-orange-50/70 p-3.5 rounded-2xl border border-orange-200">
+                <div class="text-[11px] font-black uppercase text-orange-800">💵 Registrar Nuevo Abono</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="number" step="0.01" id="abono-monto" placeholder="Monto del abono Q" class="w-full p-3 border-2 rounded-xl text-xl font-black text-emerald-700 bg-white outline-none">
+                    <input type="text" id="abono-ref" placeholder="Referencia (Ej. Efectivo, Depósito)" class="w-full p-3 border-2 rounded-xl uppercase bg-white outline-none">
+                </div>
+                <button id="btn-confirmar-abono" onclick="confirmarAbono()" class="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-xl font-black uppercase shadow-lg">Guardar Abono e Imprimir Estado de Cuenta</button>
+            </div>
+            <div id="banner-credito-pagado" class="hidden bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-3 rounded-2xl text-center font-black text-xs uppercase">
+                ✅ Esta cuenta ya está liquidada al 100%
+            </div>
+            <div id="banner-credito-anulado" class="hidden bg-red-100 border-2 border-red-400 text-red-900 p-3 rounded-2xl text-center font-black text-xs uppercase">
+                🚫 Este crédito fue ANULADO (stock devuelto a bodega)
+            </div>
+
+            <div class="mt-4 border-t pt-3 space-y-3">
+                <div>
+                    <h4 class="text-xs font-black uppercase text-slate-700 mb-2">📦 Detalle de Retiros / Mercadería (Fecha y Hora)</h4>
+                    <div id="abono-detalle-items" class="text-xs space-y-2 max-h-56 overflow-y-auto bg-slate-50 p-3 rounded-xl border"></div>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black uppercase text-emerald-800 mb-2">💵 Historial de Abonos (Fecha y Hora)</h4>
+                    <div id="abono-historial-lista" class="text-xs space-y-1.5 max-h-44 overflow-y-auto bg-emerald-50 p-3 rounded-xl border border-emerald-200"></div>
+                </div>
+            </div>
+
+            <button onclick="cerrarModalAbono()" class="w-full mt-4 bg-slate-200 hover:bg-slate-300 py-3 rounded-xl font-black uppercase text-xs text-slate-700">Cerrar</button>
         </div>
     </div>
 
@@ -848,6 +917,7 @@
         let procesandoVentaEnCurso = false;
         let guardandoProdEnCurso = false;
         let procesandoAbonoEnCurso = false;
+        let procesandoAnulacionCredito = false;
         let persistTimer = null;
 
         // Índices en RAM para respuesta O(1) incluso con +10,000 productos
@@ -1203,14 +1273,170 @@
             if (cont && chk) cont.classList.toggle('hidden', !chk.checked);
         }
 
+        function obtenerRetirosCredito(c) {
+            if (!c) return [];
+            const raw = c.retiros ? (Array.isArray(c.retiros) ? c.retiros : Object.values(c.retiros)) : [];
+            if (raw.length > 0) {
+                return raw.filter(Boolean).map(r => ({
+                    ...r,
+                    det: Array.isArray(r.det) ? r.det : Object.values(r.det || {})
+                }));
+            }
+            const detArr = Array.isArray(c.det) ? c.det : Object.values(c.det || {});
+            return [{
+                ticket: c.folio || '',
+                fecha: c.fecha || '',
+                fecha_filtro: c.fecha_filtro || '',
+                timestamp: c.timestamp || 0,
+                total: parseFloat(c.total) || 0,
+                anticipo: 0,
+                direccion: c.direccion || '',
+                det: detArr
+            }];
+        }
+
+        function obtenerAbonosCredito(c) {
+            if (!c || !c.abonos) return [];
+            return (Array.isArray(c.abonos) ? c.abonos : Object.values(c.abonos)).filter(Boolean);
+        }
+
+        function actualizarTextoBotonCobrar() {
+            const btnCobrar = document.getElementById('btn-cobrar');
+            if (!btnCobrar || procesandoVentaEnCurso) return;
+            const esCred = document.getElementById('tipo-venta-select')?.value === 'CREDITO';
+            if (!esCred) {
+                btnCobrar.innerText = "COBRAR";
+                return;
+            }
+            const modo = document.getElementById('modo-credito-select')?.value || 'NUEVO';
+            if (modo === 'EXISTENTE') {
+                const keySel = document.getElementById('cred-existente-select')?.value || '';
+                const cred = db.creditos.find(x => x.key === keySel);
+                btnCobrar.innerText = cred ? `SUMAR AL FOLIO #${cred.folio}` : "AGREGAR A CRÉDITO";
+            } else {
+                btnCobrar.innerText = "CREAR CRÉDITO";
+            }
+        }
+
+        function poblarSelectCreditosActivos(keyPreferida = null) {
+            const sel = document.getElementById('cred-existente-select');
+            if (!sel) return;
+            const actual = keyPreferida !== null ? keyPreferida : sel.value;
+            const q = normalizarTextoBusqueda(document.getElementById('cred-buscar-existente')?.value || '').trim();
+            const activos = db.creditos
+                .filter(c => c.estado !== 'ANULADO' && (parseFloat(c.saldo) || 0) > 0.009)
+                .filter(c => {
+                    if (!q) return true;
+                    return normalizarTextoBusqueda(c.cliente).includes(q)
+                        || String(c.folio || '').includes(q)
+                        || normalizarTextoBusqueda(c.telefono).includes(q);
+                })
+                .sort((a, b) => String(a.cliente || '').localeCompare(String(b.cliente || '')));
+
+            if (!activos.length) {
+                sel.innerHTML = '<option value="">— No hay créditos pendientes —</option>';
+            } else {
+                sel.innerHTML = '<option value="">— Selecciona un folio abierto —</option>' +
+                    activos.map(c => `<option value="${escaparAtributoHtml(c.key)}">#${c.folio} · ${escaparAtributoHtml(c.cliente)} (Saldo: Q${(parseFloat(c.saldo)||0).toFixed(2)})</option>`).join('');
+            }
+            if (actual && activos.some(c => c.key === actual)) {
+                sel.value = actual;
+            }
+            seleccionarCreditoExistente();
+        }
+
+        function seleccionarCreditoExistente() {
+            const sel = document.getElementById('cred-existente-select');
+            const resBox = document.getElementById('cred-existente-resumen');
+            const dirInput = document.getElementById('cred-existente-dir');
+            const vencInput = document.getElementById('cred-existente-venc');
+            if (!sel || !resBox) return;
+            const key = sel.value;
+            const c = db.creditos.find(x => x.key === key);
+            if (!c) {
+                resBox.classList.add('hidden');
+                resBox.innerHTML = '';
+                if (dirInput) dirInput.value = '';
+                if (vencInput) vencInput.value = '';
+                actualizarTextoBotonCobrar();
+                return;
+            }
+            const retiros = obtenerRetirosCredito(c).filter(r => !r.anulado);
+            const venc = evaluarVencimientoCredito(c);
+            const badgeVenc = venc.estadoVenc === 'VENCIDO'
+                ? `<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] ml-1">⚠️ VENCIDO (${venc.dias}d)</span>`
+                : (venc.estadoVenc === 'HOY' ? `<span class="bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded text-[9px] ml-1">⏰ VENCE HOY</span>` : '');
+            resBox.innerHTML = `
+                <div class="flex justify-between items-center text-emerald-300 font-black">
+                    <span>FOLIO #${c.folio} · ${escaparAtributoHtml(c.cliente)}</span>
+                    <span>${retiros.length} retiro(s)</span>
+                </div>
+                <div class="text-slate-300">Saldo actual: <b class="text-amber-400">Q ${(parseFloat(c.saldo)||0).toFixed(2)}</b>${venc.fechaFmt ? ` · Límite: ${venc.fechaFmt}` : ''}${badgeVenc}</div>
+                ${c.telefono ? `<div class="text-slate-400 text-[10px]">Tel: ${escaparAtributoHtml(c.telefono)}</div>` : ''}
+            `;
+            resBox.classList.remove('hidden');
+            if (dirInput) dirInput.value = c.direccion || '';
+            if (vencInput) vencInput.value = c.vencimiento || '';
+            actualizarTextoBotonCobrar();
+        }
+
+        function toggleModoCredito() {
+            const modo = document.getElementById('modo-credito-select')?.value || 'NUEVO';
+            const esExist = modo === 'EXISTENTE';
+            document.getElementById('bloque-credito-nuevo')?.classList.toggle('hidden', esExist);
+            document.getElementById('bloque-credito-existente')?.classList.toggle('hidden', !esExist);
+            if (esExist) {
+                poblarSelectCreditosActivos();
+            }
+            document.getElementById('pago-txt').placeholder = esExist ? "ABONO HOY Q (0 si no abona hoy)" : "ANTICIPO Q (0 si es fiado total)";
+            actualizarTextoBotonCobrar();
+        }
+
         function toggleCamposCredito() {
             const esCred = document.getElementById('tipo-venta-select').value === 'CREDITO';
             document.getElementById('campos-credito-venta').classList.toggle('hidden', !esCred);
             const bloqueEnvio = document.getElementById('bloque-envio-contado');
             if (bloqueEnvio) bloqueEnvio.classList.toggle('hidden', esCred);
             document.getElementById('vuelto-row').classList.toggle('hidden', esCred);
-            document.getElementById('pago-txt').placeholder = esCred ? "ANTICIPO Q (0 si es fiado total)" : "PAGO Q";
-            document.getElementById('btn-cobrar').innerText = esCred ? "CREAR CRÉDITO" : "COBRAR";
+            if (esCred) {
+                toggleModoCredito();
+            } else {
+                document.getElementById('pago-txt').placeholder = "PAGO Q";
+                actualizarTextoBotonCobrar();
+            }
+        }
+
+        function iniciarAgregarACredito(key) {
+            const c = db.creditos.find(x => x.key === key);
+            if (!c || c.estado === 'ANULADO') return;
+            setTab('ventas');
+            document.getElementById('tipo-venta-select').value = 'CREDITO';
+            const selModo = document.getElementById('modo-credito-select');
+            if (selModo) selModo.value = 'EXISTENTE';
+            const inpBusq = document.getElementById('cred-buscar-existente');
+            if (inpBusq) inpBusq.value = '';
+            toggleCamposCredito();
+            poblarSelectCreditosActivos(key);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const b = document.getElementById('busqueda');
+            if (b) setTimeout(() => b.focus(), 100);
+        }
+
+        function agregarProductosDesdeModalCredito() {
+            const key = creditoSeleccionadoKey;
+            if (!key) return;
+            cerrarModalAbono();
+            iniciarAgregarACredito(key);
+        }
+
+        function imprimirEstadoCuentaDesdeModal() {
+            const c = db.creditos.find(x => x.key === creditoSeleccionadoKey);
+            if (c) imprimirReciboCredito(c);
+        }
+
+        function anularCreditoDesdeModal() {
+            if (!creditoSeleccionadoKey) return;
+            anularCreditoCompleto(creditoSeleccionadoKey);
         }
 
         function formatearFechaISO(fechaIso) {
@@ -1222,6 +1448,9 @@
         function evaluarVencimientoCredito(c) {
             const saldo = parseFloat(c?.saldo) || 0;
             const fechaIso = String(c?.vencimiento || '').trim();
+            if (c?.estado === 'ANULADO') {
+                return { estadoVenc: 'ANULADO', dias: 0, fechaFmt: formatearFechaISO(fechaIso) };
+            }
             if (!fechaIso || !/^\d{4}-\d{2}-\d{2}$/.test(fechaIso)) {
                 return { estadoVenc: 'SIN_FECHA', dias: 0, fechaFmt: '' };
             }
@@ -1540,6 +1769,9 @@
                 db.creditos = Object.entries(val).map(([key, c]) => ({ key, ...c }));
                 programarPersistencia();
                 if (tabActual === 'creditos') renderCreditos();
+                if (document.getElementById('tipo-venta-select')?.value === 'CREDITO' && document.getElementById('modo-credito-select')?.value === 'EXISTENTE') {
+                    poblarSelectCreditosActivos();
+                }
             });
 
             setTimeout(() => sincronizarVentasOffline(), 1000);
@@ -1618,6 +1850,12 @@
                             const idCredito = database.ref(`${db.ruta_historial}creditos`).push().key;
                             creditoPend.folio = ticketNum;
                             creditoPend.venta_id = idVenta;
+                            if (Array.isArray(creditoPend.retiros)) {
+                                creditoPend.retiros = creditoPend.retiros.map(r => ({ ...r, ticket: r.ticket === 'PENDIENTE' ? ticketNum : r.ticket }));
+                            }
+                            if (Array.isArray(creditoPend.det)) {
+                                creditoPend.det = creditoPend.det.map(d => ({ ...d, ticket_ref: d.ticket_ref === 'PENDIENTE' ? ticketNum : d.ticket_ref }));
+                            }
                             updates[`${db.ruta_historial}creditos/${idCredito}`] = creditoPend;
                         }
 
@@ -1898,7 +2136,9 @@
                     const tieneEnvio = !!(v.es_envio || v.cliente_dir);
                     const badgeEnvio = tieneEnvio ? `<span class="bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded text-[9px] ml-1 not-italic font-black">🚚 ENVÍO</span>` : '';
                     const dirLinea = v.cliente_dir ? `<div class="text-[9px] text-slate-500 not-italic">📍 ${escaparAtributoHtml(v.cliente_dir)}</div>` : '';
-                    const badge = v.es_credito ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[9px]">CRÉDITO</span>` : (v.es_abono_credito ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[9px]">ABONO</span>` : v.estado);
+                    const badge = v.es_ampliacion_credito
+                        ? `<span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-[9px]">+ CRÉDITO #${v.folio_credito || ''}</span>`
+                        : (v.es_credito ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[9px]">CRÉDITO</span>` : (v.es_abono_credito ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[9px]">ABONO</span>` : v.estado));
                     const horaTicket = String(v.fecha || '').split(',')[1]?.trim() || '';
                     htmlHistorial += `<tr class="${v.estado==='ANULADA'?'opacity-30 bg-red-50':''}">
                         <td class="p-3">#${v.ticket}${horaTicket ? `<div class="text-[9px] text-slate-400 font-normal">${horaTicket}</div>` : ''}</td>
@@ -2266,6 +2506,12 @@
             document.getElementById('cred-cliente-tel').value = '';
             if (document.getElementById('cred-cliente-dir')) document.getElementById('cred-cliente-dir').value = '';
             if (document.getElementById('cred-vencimiento')) document.getElementById('cred-vencimiento').value = '';
+            if (document.getElementById('modo-credito-select')) document.getElementById('modo-credito-select').value = 'NUEVO';
+            if (document.getElementById('cred-buscar-existente')) document.getElementById('cred-buscar-existente').value = '';
+            if (document.getElementById('cred-existente-select')) document.getElementById('cred-existente-select').value = '';
+            if (document.getElementById('cred-existente-dir')) document.getElementById('cred-existente-dir').value = '';
+            if (document.getElementById('cred-existente-venc')) document.getElementById('cred-existente-venc').value = '';
+            if (document.getElementById('cred-existente-resumen')) document.getElementById('cred-existente-resumen').classList.add('hidden');
             if (document.getElementById('chk-envio-contado')) document.getElementById('chk-envio-contado').checked = false;
             if (document.getElementById('envio-cliente-nombre')) document.getElementById('envio-cliente-nombre').value = '';
             if (document.getElementById('envio-cliente-tel')) document.getElementById('envio-cliente-tel').value = '';
@@ -2282,9 +2528,8 @@
             procesandoVentaEnCurso = false;
             const btnCobrar = document.getElementById('btn-cobrar');
             if (!btnCobrar) return;
-            const esCred = document.getElementById('tipo-venta-select')?.value === 'CREDITO';
-            btnCobrar.innerText = esCred ? "CREAR CRÉDITO" : "COBRAR";
             btnCobrar.disabled = false;
+            actualizarTextoBotonCobrar();
         }
 
         function revertirDescuentosStock(descontados) {
@@ -2323,6 +2568,7 @@
 
             if (tipoVenta === 'CREDITO') {
                 const saldo = Number((t - pago).toFixed(2));
+                const ahoraTs = Date.now();
                 ventaOffline.credito_offline = {
                     folio: "PENDIENTE",
                     cliente: clienteNombre,
@@ -2331,12 +2577,23 @@
                     vencimiento,
                     fecha: fechaStr,
                     fecha_filtro: fechaFiltro,
+                    timestamp: ahoraTs,
                     total: t,
                     abonado: pago,
                     saldo,
                     estado: saldo <= 0 ? 'PAGADO' : 'PENDIENTE',
-                    det: detalles,
-                    abonos: pago > 0 ? [{ fecha: fechaStr, fecha_filtro: fechaFiltro, monto: pago, ref: 'ANTICIPO' }] : []
+                    det: detalles.map(d => ({ ...d, fecha_retiro: fechaStr, ticket_ref: 'PENDIENTE' })),
+                    retiros: [{
+                        ticket: 'PENDIENTE',
+                        fecha: fechaStr,
+                        fecha_filtro: fechaFiltro,
+                        timestamp: ahoraTs,
+                        total: t,
+                        anticipo: pago,
+                        direccion: clienteDir,
+                        det: detalles
+                    }],
+                    abonos: pago > 0 ? [{ fecha: fechaStr, fecha_filtro: fechaFiltro, timestamp: ahoraTs, monto: pago, ref: 'ANTICIPO INICIAL', saldo_despues: saldo }] : []
                 };
             }
 
@@ -2363,22 +2620,77 @@
             );
         }
 
+        function mostrarOpcionesImpresionCredito(mensaje, ventaObj, creditoObj) {
+            document.getElementById('sys-msg-title').innerText = "Crédito Actualizado";
+            document.getElementById('sys-msg-text').innerText = mensaje;
+            const c = document.getElementById('sys-msg-buttons');
+            c.innerHTML = '';
+
+            const bCerrar = document.createElement('button');
+            bCerrar.className = "bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-3 rounded-xl font-black uppercase text-[11px]";
+            bCerrar.innerText = "Cerrar";
+            bCerrar.onclick = () => document.getElementById('sys-msg-modal').classList.replace('flex', 'hidden');
+
+            const bRetiro = document.createElement('button');
+            bRetiro.className = "bg-orange-600 hover:bg-orange-700 text-white px-3 py-3 rounded-xl font-black flex-1 shadow uppercase text-[11px]";
+            bRetiro.innerText = "🧾 Ticket Retiro";
+            bRetiro.onclick = () => {
+                document.getElementById('sys-msg-modal').classList.replace('flex', 'hidden');
+                imprimirTicket(ventaObj);
+            };
+
+            const bEstado = document.createElement('button');
+            bEstado.className = "bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-3 rounded-xl font-black flex-1 shadow uppercase text-[11px]";
+            bEstado.innerText = "📋 Estado Completo";
+            bEstado.onclick = () => {
+                document.getElementById('sys-msg-modal').classList.replace('flex', 'hidden');
+                imprimirReciboCredito(creditoObj);
+            };
+
+            c.appendChild(bCerrar);
+            c.appendChild(bRetiro);
+            c.appendChild(bEstado);
+            document.getElementById('sys-msg-modal').classList.replace('hidden', 'flex');
+        }
+
         function procesarVenta() {
             if (procesandoVentaEnCurso) return;
             const t = parseFloat(document.getElementById('total-txt').innerText) || 0;
             if (!cart.length || t <= 0) return;
             const tipoVenta = document.getElementById('tipo-venta-select').value;
             const pago = parseFloat(document.getElementById('pago-txt').value) || 0;
+            const modoCredito = tipoVenta === 'CREDITO' ? (document.getElementById('modo-credito-select')?.value || 'NUEVO') : 'CONTADO';
+            const esAmpliacion = tipoVenta === 'CREDITO' && modoCredito === 'EXISTENTE';
 
             let clienteNombre = '', clienteTel = '', clienteDir = '', vencimiento = '', esEnvio = false;
+            let creditoTargetKey = '', creditoTarget = null;
+
             if (tipoVenta === 'CREDITO') {
-                clienteNombre = document.getElementById('cred-cliente-nombre').value.trim().toUpperCase();
-                clienteTel = document.getElementById('cred-cliente-tel').value.trim();
-                clienteDir = (document.getElementById('cred-cliente-dir')?.value || '').trim().toUpperCase();
-                vencimiento = document.getElementById('cred-vencimiento').value;
-                esEnvio = !!clienteDir;
-                if (!clienteNombre) return sysAlert("Ingresa el nombre del cliente para el crédito.");
-                if (pago > t) return sysAlert("El anticipo no puede superar el total del crédito.");
+                if (esAmpliacion) {
+                    if (!estaEnLinea()) {
+                        return sysAlert("Conéctate a internet para agregar productos a un folio de crédito existente y mantener exacto el saldo.", "Requiere Conexión");
+                    }
+                    creditoTargetKey = document.getElementById('cred-existente-select')?.value || '';
+                    creditoTarget = db.creditos.find(x => x.key === creditoTargetKey);
+                    if (!creditoTarget) return sysAlert("Selecciona el folio de crédito existente al que deseas sumar los productos.");
+                    if (creditoTarget.estado === 'ANULADO') return sysAlert("Este folio fue anulado. Crea un nuevo crédito.");
+                    const saldoPrev = parseFloat(creditoTarget.saldo) || 0;
+                    if (saldoPrev <= 0.009) return sysAlert("Este folio ya está pagado. Crea un nuevo crédito.");
+                    if (pago > saldoPrev + t + 0.009) return sysAlert(`El abono (Q${pago.toFixed(2)}) supera el saldo total acumulado (Q${(saldoPrev + t).toFixed(2)}).`);
+                    clienteNombre = creditoTarget.cliente;
+                    clienteTel = creditoTarget.telefono || '';
+                    clienteDir = (document.getElementById('cred-existente-dir')?.value || creditoTarget.direccion || '').trim().toUpperCase();
+                    vencimiento = document.getElementById('cred-existente-venc')?.value || creditoTarget.vencimiento || '';
+                    esEnvio = !!clienteDir;
+                } else {
+                    clienteNombre = document.getElementById('cred-cliente-nombre').value.trim().toUpperCase();
+                    clienteTel = document.getElementById('cred-cliente-tel').value.trim();
+                    clienteDir = (document.getElementById('cred-cliente-dir')?.value || '').trim().toUpperCase();
+                    vencimiento = document.getElementById('cred-vencimiento').value;
+                    esEnvio = !!clienteDir;
+                    if (!clienteNombre) return sysAlert("Ingresa el nombre del cliente para el crédito.");
+                    if (pago > t) return sysAlert("El anticipo no puede superar el total del crédito.");
+                }
             } else {
                 if (pago < t) return sysAlert("PAGO INSUFICIENTE");
                 const chkEnvio = document.getElementById('chk-envio-contado');
@@ -2458,7 +2770,8 @@
             }), 12000, "La red tardó demasiado en responder al generar el folio.");
 
             obtenerFolioSeguro.then(ticketNum => {
-                const fechaStr = new Date().toLocaleString();
+                const ahoraTs = Date.now();
+                const fechaStr = new Date(ahoraTs).toLocaleString();
 
                 const promesasStock = Array.from(requeridoPorCod.entries()).map(([codN, info]) =>
                     resolverFbKeyProducto(codN).then(key => {
@@ -2488,9 +2801,116 @@
                         });
                     }
 
+                    const sincronizarStockLocal = () => {
+                        descontadosConfirmados.forEach(d => {
+                            if (d.stockFinalNube !== null && !isNaN(d.stockFinalNube)) {
+                                const prod = obtenerProductoPorCodigo(d.codN);
+                                if (prod) prod.stock = Number(Math.max(0, d.stockFinalNube).toFixed(4));
+                            }
+                        });
+                    };
+
+                    if (esAmpliacion) {
+                        let saldoAntesTx = 0;
+                        const idVentaAmpliacion = database.ref(`${db.ruta_historial}ventas_historial`).push().key;
+                        const refCredExist = database.ref(`${db.ruta_historial}creditos/${creditoTargetKey}`);
+                        const actualizarCreditoExistente = conTimeout(new Promise((resolve, reject) => {
+                            refCredExist.transaction(curr => {
+                                if (!curr) return curr;
+                                if (curr.estado === 'ANULADO') return;
+                                const saldoAct = parseFloat(curr.saldo) || 0;
+                                if (saldoAct <= 0.009) return;
+                                if (pago > saldoAct + t + 0.009) return;
+
+                                saldoAntesTx = saldoAct;
+                                const retirosPrev = obtenerRetirosCredito(curr);
+                                const nuevoRetiro = {
+                                    ticket: ticketNum,
+                                    venta_id: idVentaAmpliacion,
+                                    fecha: fechaStr,
+                                    fecha_filtro: fechaFiltro,
+                                    timestamp: ahoraTs,
+                                    total: t,
+                                    anticipo: pago,
+                                    direccion: clienteDir,
+                                    det: detalles
+                                };
+                                retirosPrev.push(nuevoRetiro);
+
+                                const detPrev = Array.isArray(curr.det) ? curr.det : Object.values(curr.det || {});
+                                const nuevosDet = detalles.map(d => ({ ...d, fecha_retiro: fechaStr, ticket_ref: ticketNum }));
+
+                                const nuevoTotal = Number(((parseFloat(curr.total) || 0) + t).toFixed(2));
+                                const nuevoAbonado = Number(((parseFloat(curr.abonado) || 0) + pago).toFixed(2));
+                                const nuevoSaldo = Number(Math.max(0, nuevoTotal - nuevoAbonado).toFixed(2));
+
+                                const abonosPrev = obtenerAbonosCredito(curr);
+                                if (pago > 0) {
+                                    abonosPrev.push({
+                                        fecha: fechaStr,
+                                        fecha_filtro: fechaFiltro,
+                                        timestamp: ahoraTs,
+                                        monto: pago,
+                                        ref: `ABONO EN RETIRO #${ticketNum}`,
+                                        ticket: ticketNum,
+                                        saldo_despues: nuevoSaldo
+                                    });
+                                }
+
+                                curr.total = nuevoTotal;
+                                curr.abonado = nuevoAbonado;
+                                curr.saldo = nuevoSaldo;
+                                curr.estado = nuevoSaldo <= 0.009 ? 'PAGADO' : 'PENDIENTE';
+                                curr.retiros = retirosPrev;
+                                curr.det = detPrev.concat(nuevosDet);
+                                curr.abonos = abonosPrev;
+                                curr.ultima_fecha = fechaStr;
+                                if (vencimiento) curr.vencimiento = vencimiento;
+                                if (clienteDir && !curr.direccion) curr.direccion = clienteDir;
+                                return curr;
+                            }, (err, committed, snap) => {
+                                if (err) reject(err);
+                                else if (!committed) reject(new Error("No se pudo actualizar el crédito (puede haber sido liquidado o excede el saldo)."));
+                                else resolve(snap.val());
+                            });
+                        }), 12000, "Tiempo de espera agotado al sumar al crédito.");
+
+                        return actualizarCreditoExistente.then(credAct => {
+                            const ventaObj = {
+                                ticket: ticketNum, fecha: fechaStr, fecha_filtro: fechaFiltro,
+                                timestamp: ahoraTs,
+                                total: t, pago: pago,
+                                pagado_inicial: pago,
+                                es_credito: true,
+                                es_ampliacion_credito: true,
+                                folio_credito: credAct.folio,
+                                credito_id: creditoTargetKey,
+                                saldo_anterior: saldoAntesTx,
+                                saldo_nuevo: credAct.saldo,
+                                es_envio: esEnvio,
+                                cliente: credAct.cliente,
+                                cliente_tel: credAct.telefono || '',
+                                cliente_dir: clienteDir || credAct.direccion || '',
+                                vencimiento: credAct.vencimiento || '',
+                                estado: 'OK', jornada_abierta: true, det: detalles
+                            };
+                            return conTimeout(database.ref(`${db.ruta_historial}ventas_historial/${idVentaAmpliacion}`).set(ventaObj), 12000, "Tiempo de espera agotado al registrar el vale.").then(() => {
+                                sincronizarStockLocal();
+                                programarPersistencia();
+                                liberarBotonCobrar();
+                                limpiarFormularioDespuesDeCobro();
+                                mostrarOpcionesImpresionCredito(
+                                    `✅ Se agregaron Q${t.toFixed(2)} al Crédito #${credAct.folio} (${credAct.cliente}).\n• Saldo anterior: Q${saldoAntesTx.toFixed(2)}\n${pago > 0 ? `• Abono hoy: Q${pago.toFixed(2)}\n` : ''}• Nuevo saldo total: Q${(parseFloat(credAct.saldo)||0).toFixed(2)}\n\n¿Qué comprobante deseas imprimir?`,
+                                    ventaObj,
+                                    credAct
+                                );
+                            });
+                        });
+                    }
+
                     const ventaObj = {
                         ticket: ticketNum, fecha: fechaStr, fecha_filtro: fechaFiltro,
-                        timestamp: Date.now(),
+                        timestamp: ahoraTs,
                         total: t, pago: pago,
                         pagado_inicial: tipoVenta === 'CREDITO' ? pago : t,
                         es_credito: tipoVenta === 'CREDITO',
@@ -2505,32 +2925,56 @@
                     const updates = {};
                     updates[`${db.ruta_historial}ventas_historial/${idVenta}`] = ventaObj;
 
+                    let creditoNuevoObj = null;
                     if (tipoVenta === 'CREDITO') {
                         const saldo = Number((t - pago).toFixed(2));
                         const idCredito = database.ref(`${db.ruta_historial}creditos`).push().key;
-                        updates[`${db.ruta_historial}creditos/${idCredito}`] = {
+                        creditoNuevoObj = {
                             folio: ticketNum, venta_id: idVenta,
                             cliente: clienteNombre, telefono: clienteTel, direccion: clienteDir, vencimiento,
-                            fecha: fechaStr, fecha_filtro: fechaFiltro,
+                            fecha: fechaStr, fecha_filtro: fechaFiltro, timestamp: ahoraTs,
+                            ultima_fecha: fechaStr,
                             total: t, abonado: pago, saldo,
                             estado: saldo <= 0 ? 'PAGADO' : 'PENDIENTE',
-                            det: detalles,
-                            abonos: pago > 0 ? [{ fecha: fechaStr, fecha_filtro: fechaFiltro, monto: pago, ref: 'ANTICIPO' }] : []
+                            det: detalles.map(d => ({ ...d, fecha_retiro: fechaStr, ticket_ref: ticketNum })),
+                            retiros: [{
+                                ticket: ticketNum,
+                                venta_id: idVenta,
+                                fecha: fechaStr,
+                                fecha_filtro: fechaFiltro,
+                                timestamp: ahoraTs,
+                                total: t,
+                                anticipo: pago,
+                                direccion: clienteDir,
+                                det: detalles
+                            }],
+                            abonos: pago > 0 ? [{
+                                fecha: fechaStr,
+                                fecha_filtro: fechaFiltro,
+                                timestamp: ahoraTs,
+                                monto: pago,
+                                ref: 'ANTICIPO INICIAL',
+                                ticket: ticketNum,
+                                saldo_despues: saldo
+                            }] : []
                         };
+                        updates[`${db.ruta_historial}creditos/${idCredito}`] = creditoNuevoObj;
                     }
 
                     return conTimeout(database.ref().update(updates), 12000, "Tiempo de espera agotado al guardar el ticket.").then(() => {
-                        // Sincronizar con el valor exacto confirmado por Firebase (evita doble resta con child_changed)
-                        descontadosConfirmados.forEach(d => {
-                            if (d.stockFinalNube !== null && !isNaN(d.stockFinalNube)) {
-                                const prod = obtenerProductoPorCodigo(d.codN);
-                                if (prod) prod.stock = Number(Math.max(0, d.stockFinalNube).toFixed(4));
-                            }
-                        });
+                        sincronizarStockLocal();
                         programarPersistencia();
                         liberarBotonCobrar();
                         limpiarFormularioDespuesDeCobro();
-                        sysConfirm(`✅ ${tipoVenta === 'CREDITO' ? 'Crédito registrado y stock descontado' : 'Venta cobrada'} (#${ticketNum}).\n¿Imprimir comprobante?`, () => imprimirTicket(ventaObj));
+                        if (tipoVenta === 'CREDITO' && creditoNuevoObj) {
+                            mostrarOpcionesImpresionCredito(
+                                `✅ Crédito #${ticketNum} registrado y stock descontado.\nCliente: ${clienteNombre}\nSaldo pendiente: Q${(parseFloat(creditoNuevoObj.saldo)||0).toFixed(2)}\n\n¿Qué comprobante deseas imprimir?`,
+                                ventaObj,
+                                creditoNuevoObj
+                            );
+                        } else {
+                            sysConfirm(`✅ Venta cobrada (#${ticketNum}).\n¿Imprimir comprobante?`, () => imprimirTicket(ventaObj));
+                        }
                     });
                 });
             }).catch(err => {
@@ -2539,6 +2983,8 @@
                     liberarBotonCobrar();
                     if (err && err.esStock) {
                         sysAlert(err.message, "Stock Insuficiente");
+                    } else if (esAmpliacion) {
+                        sysAlert(`❌ No se pudo sumar al crédito existente:\n${err?.message || 'Error de red'}\nSe restauró el stock de seguridad.`, "Error de Conexión");
                     } else {
                         sysConfirm(
                             `⚠️ No se pudo completar el cobro en línea:\n${err?.message || 'Error de red'}\n\n¿Deseas guardar esta venta en MODO OFFLINE LOCAL para no detener la fila?`,
@@ -2553,17 +2999,19 @@
         function renderCreditos() {
             const tbody = document.getElementById('creditos-body');
             if (!tbody) return;
+            const isA = db.rol === 'ADMIN';
             const q = (document.getElementById('buscar-credito')?.value || '').trim().toLowerCase();
             const est = document.getElementById('filtro-estado-credito')?.value || 'PENDIENTE';
             let totalPend = 0, activos = 0, vencidosCount = 0, totalVencido = 0, html = '';
 
             const listaOrdenada = db.creditos.map(c => {
-                const saldo = parseFloat(c.saldo) || 0;
-                const estado = saldo <= 0.009 ? 'PAGADO' : 'PENDIENTE';
+                const esAnulado = c.estado === 'ANULADO';
+                const saldo = esAnulado ? 0 : (parseFloat(c.saldo) || 0);
+                const estado = esAnulado ? 'ANULADO' : (saldo <= 0.009 ? 'PAGADO' : 'PENDIENTE');
                 const venc = evaluarVencimientoCredito(c);
                 const prioridad = estado === 'PENDIENTE'
                     ? (venc.estadoVenc === 'VENCIDO' ? 0 : (venc.estadoVenc === 'HOY' ? 1 : 2))
-                    : 3;
+                    : (estado === 'PAGADO' ? 3 : 4);
                 return { c, saldo, estado, venc, prioridad };
             }).sort((a, b) => {
                 if (a.prioridad !== b.prioridad) return a.prioridad - b.prioridad;
@@ -2589,7 +3037,10 @@
 
                 let rowClass = '';
                 let badgeEstado = `<span class="px-2 py-1 rounded text-[10px] bg-amber-100 text-amber-800">PENDIENTE</span>`;
-                if (estado === 'PAGADO') {
+                if (estado === 'ANULADO') {
+                    rowClass = 'bg-slate-100 opacity-65';
+                    badgeEstado = `<span class="px-2 py-1 rounded text-[10px] bg-slate-700 text-white font-black">🚫 ANULADO</span>`;
+                } else if (estado === 'PAGADO') {
                     badgeEstado = `<span class="px-2 py-1 rounded text-[10px] bg-emerald-100 text-emerald-800">PAGADO</span>`;
                 } else if (venc.estadoVenc === 'VENCIDO') {
                     rowClass = 'bg-red-50';
@@ -2599,24 +3050,33 @@
                     badgeEstado = `<span class="px-2 py-1 rounded text-[10px] bg-amber-500 text-slate-950 font-black">⏰ VENCE HOY</span>`;
                 }
 
-                const fechaLimiteHtml = venc.fechaFmt
+                const fechaLimiteHtml = venc.fechaFmt && estado !== 'ANULADO'
                     ? `<div class="text-[10px] mt-0.5 ${venc.estadoVenc==='VENCIDO' ? 'text-red-600 font-black' : (venc.estadoVenc==='HOY' ? 'text-amber-700 font-black' : 'text-slate-500')}">Límite: ${venc.fechaFmt}</div>`
-                    : '';
+                    : (estado === 'ANULADO' && c.fecha_anulacion ? `<div class="text-[9px] mt-0.5 text-red-600 font-bold">Anulado: ${escaparAtributoHtml(String(c.fecha_anulacion).split(',')[0])}</div>` : '');
                 const dirHtml = c.direccion
                     ? `<div class="text-[10px] text-sky-700 font-bold">📍 ${escaparAtributoHtml(c.direccion)}</div>`
                     : '';
 
+                const retirosAll = obtenerRetirosCredito(c);
+                const retirosAct = retirosAll.filter(r => !r.anulado);
+                const retirosAnul = retirosAll.length - retirosAct.length;
+                const abonosAct = obtenerAbonosCredito(c).filter(a => !a.anulado);
+                const metaMovsHtml = `<div class="text-[9px] text-slate-500 mt-0.5">📦 ${retirosAct.length} retiro(s)${retirosAnul > 0 ? ` <span class="text-red-500">(${retirosAnul} anul.)</span>` : ''} · 💵 ${abonosAct.length} abono(s)</div>`;
+                const horaAlta = String(c.fecha || '').split(',')[1]?.trim() || '';
+
                 html += `<tr class="${rowClass}">
-                    <td class="p-3 text-left uppercase"><div class="font-black text-slate-900">${escaparAtributoHtml(c.cliente)}</div><div class="text-[10px] text-slate-400">Folio #${c.folio} ${c.telefono ? '· ' + escaparAtributoHtml(c.telefono) : ''}</div>${dirHtml}</td>
-                    <td class="p-3 text-xs"><div>${(c.fecha||'').split(',')[0]}</div>${fechaLimiteHtml}</td>
+                    <td class="p-3 text-left uppercase"><div class="font-black text-slate-900 ${estado==='ANULADO' ? 'line-through text-slate-500' : ''}">${escaparAtributoHtml(c.cliente)}</div><div class="text-[10px] text-slate-400">Folio #${c.folio} ${c.telefono ? '· ' + escaparAtributoHtml(c.telefono) : ''}</div>${dirHtml}${metaMovsHtml}</td>
+                    <td class="p-3 text-xs"><div>${(c.fecha||'').split(',')[0]}${horaAlta ? ` <span class="text-[9px] text-slate-400">${horaAlta}</span>` : ''}</div>${fechaLimiteHtml}</td>
                     <td class="p-3">Q${(parseFloat(c.total)||0).toFixed(2)}</td>
                     <td class="p-3 text-emerald-700">Q${(parseFloat(c.abonado)||0).toFixed(2)}</td>
-                    <td class="p-3 text-red-600 font-black">Q${saldo.toFixed(2)}</td>
+                    <td class="p-3 ${estado==='ANULADO' ? 'text-slate-400' : 'text-red-600'} font-black">Q${saldo.toFixed(2)}</td>
                     <td class="p-3">${badgeEstado}</td>
-                    <td class="p-3 flex gap-2 justify-center">
-                        ${estado==='PENDIENTE' ? `<button onclick="abrirModalAbono('${c.key}')" class="bg-orange-600 text-white px-3 py-1.5 rounded-lg text-[10px] uppercase">💵 Abonar</button>` : ''}
-                        <button onclick="imprimirReciboCredito(db.creditos.find(x=>x.key==='${c.key}'))" class="bg-slate-100 px-2.5 py-1.5 rounded-lg">🖨️</button>
-                    </td>
+                    <td class="p-3"><div class="flex flex-wrap gap-1.5 justify-center">
+                        ${estado==='PENDIENTE' ? `<button onclick="iniciarAgregarACredito('${c.key}')" class="bg-slate-900 hover:bg-slate-800 text-amber-400 px-2.5 py-1.5 rounded-lg text-[10px] uppercase" title="Agregar más productos a este folio">➕ Sumar</button>` : ''}
+                        <button onclick="abrirModalAbono('${c.key}')" class="${estado==='PENDIENTE' ? 'bg-orange-600 hover:bg-orange-700 text-white' : (estado==='ANULADO' ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800')} px-2.5 py-1.5 rounded-lg text-[10px] uppercase">${estado==='PENDIENTE' ? '💵 Abonar' : '👁️ Ver'}</button>
+                        <button onclick="imprimirReciboCredito(db.creditos.find(x=>x.key==='${c.key}'))" class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg" title="Imprimir Estado de Cuenta Completo">🖨️</button>
+                        ${isA && estado !== 'ANULADO' ? `<button onclick="anularCreditoCompleto('${c.key}')" class="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase" title="Anular crédito completo y devolver stock (Admin)">🚫</button>` : ''}
+                    </div></td>
                 </tr>`;
             });
             tbody.innerHTML = html || `<tr><td colspan="7" class="p-6 text-slate-400">Sin créditos en este filtro.</td></tr>`;
@@ -2630,21 +3090,398 @@
             const c = db.creditos.find(x => x.key === key);
             if (!c) return;
             creditoSeleccionadoKey = key;
+            const isA = db.rol === 'ADMIN';
+            const esAnulado = c.estado === 'ANULADO';
+            const saldo = esAnulado ? 0 : (parseFloat(c.saldo) || 0);
+            const estaPagado = !esAnulado && saldo <= 0.009;
             const venc = evaluarVencimientoCredito(c);
-            const extraVenc = venc.fechaFmt ? ` · Límite: ${venc.fechaFmt}` : '';
+            const extraVenc = venc.fechaFmt && !esAnulado ? ` · Límite: ${venc.fechaFmt}` : '';
+            const extraTel = c.telefono ? ` · Tel: ${c.telefono}` : '';
             const extraDir = c.direccion ? `\n📍 ${c.direccion}` : '';
-            document.getElementById('abono-info-cliente').innerText = `${c.cliente} · Folio #${c.folio} · Saldo actual: Q ${(parseFloat(c.saldo)||0).toFixed(2)}${extraVenc}${extraDir}`;
+
+            document.getElementById('abono-info-cliente').innerText = `${c.cliente} · Folio #${c.folio}${extraTel}${extraVenc}${extraDir}`;
+            document.getElementById('abono-kpi-total').innerText = `Q ${(parseFloat(c.total)||0).toFixed(2)}`;
+            document.getElementById('abono-kpi-abonado').innerText = `Q ${(parseFloat(c.abonado)||0).toFixed(2)}`;
+            document.getElementById('abono-kpi-saldo').innerText = `Q ${saldo.toFixed(2)}`;
+
+            document.getElementById('bloque-form-abono')?.classList.toggle('hidden', estaPagado || esAnulado);
+            document.getElementById('banner-credito-pagado')?.classList.toggle('hidden', !estaPagado);
+            const banAnul = document.getElementById('banner-credito-anulado');
+            if (banAnul) {
+                banAnul.classList.toggle('hidden', !esAnulado);
+                if (esAnulado) {
+                    banAnul.innerText = `🚫 Este crédito fue ANULADO${c.fecha_anulacion ? ` el ${c.fecha_anulacion}` : ''} (stock devuelto a bodega)`;
+                }
+            }
+            document.getElementById('btn-agregar-prod-desde-modal')?.classList.toggle('hidden', estaPagado || esAnulado);
+            document.getElementById('btn-anular-credito-desde-modal')?.classList.toggle('hidden', !(isA && !esAnulado));
+
             document.getElementById('abono-monto').value = '';
             document.getElementById('abono-ref').value = '';
-            document.getElementById('abono-detalle-items').innerHTML = (c.det||[]).map(d => `<div>• ${fmtCant(d.cant)} ${etiquetaUnidad(d)} ${d.nombre} — Q${((d.cant||0)*(d.pre||0)).toFixed(2)}</div>`).join('');
-            const abonos = Array.isArray(c.abonos) ? c.abonos : Object.values(c.abonos || {});
+
+            const retiros = obtenerRetirosCredito(c);
+            document.getElementById('abono-detalle-items').innerHTML = retiros.length
+                ? retiros.map((r, idx) => {
+                    const rAnulado = !!r.anulado;
+                    const itemsHtml = (r.det || []).map(d => {
+                        const cant = parseFloat(d.cant) || 0;
+                        const pre = parseFloat(d.pre) || 0;
+                        return `<div class="flex justify-between gap-2 pl-2 text-[11px] ${rAnulado ? 'text-slate-400 line-through' : 'text-slate-700'}">
+                            <span>• ${fmtCant(cant)} ${etiquetaUnidad(d)} ${escaparAtributoHtml(d.nombre)} <span class="text-slate-400">(Q${pre.toFixed(2)})</span></span>
+                            <span class="font-black whitespace-nowrap">Q${(cant * pre).toFixed(2)}</span>
+                        </div>`;
+                    }).join('');
+                    const subRetiro = parseFloat(r.total) || (r.det || []).reduce((acc, d) => acc + (parseFloat(d.cant)||0)*(parseFloat(d.pre)||0), 0);
+                    const btnAnularRetiro = (isA && !esAnulado && !rAnulado)
+                        ? `<button type="button" onclick="anularRetiroCredito('${c.key}', ${idx})" class="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white px-2 py-0.5 rounded-md text-[9px] font-black uppercase ml-2" title="Anular este retiro y devolver su stock">❌ Anular Retiro</button>`
+                        : '';
+                    const badgeRetAnul = rAnulado
+                        ? `<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black ml-1.5">ANULADO</span>`
+                        : '';
+                    return `<div class="${rAnulado ? 'bg-red-50/70 border-red-200 opacity-75' : 'bg-white border-slate-200'} p-2.5 rounded-xl border shadow-sm">
+                        <div class="flex flex-wrap justify-between items-center gap-1 border-b ${rAnulado ? 'border-red-100' : 'border-slate-100'} pb-1 mb-1.5">
+                            <span class="text-[10px] font-black ${rAnulado ? 'text-red-700' : 'text-orange-700'} uppercase">📅 ${escaparAtributoHtml(r.fecha || '---')} · Retiro ${idx + 1}${r.ticket ? ` (#${r.ticket})` : ''}${badgeRetAnul}</span>
+                            <div class="flex items-center">
+                                <span class="text-xs font-black ${rAnulado ? 'text-slate-400 line-through' : 'text-slate-900'}">Q${subRetiro.toFixed(2)}</span>
+                                ${btnAnularRetiro}
+                            </div>
+                        </div>
+                        ${rAnulado && r.fecha_anulacion ? `<div class="text-[9px] text-red-600 font-bold mb-1">🚫 Anulado el ${escaparAtributoHtml(r.fecha_anulacion)} (stock devuelto)</div>` : ''}
+                        ${r.direccion ? `<div class="text-[9px] text-sky-700 font-bold mb-1">📍 ${escaparAtributoHtml(r.direccion)}</div>` : ''}
+                        <div class="space-y-0.5">${itemsHtml}</div>
+                    </div>`;
+                }).join('')
+                : '<div class="text-slate-400">Sin mercadería registrada.</div>';
+
+            const abonos = obtenerAbonosCredito(c);
             document.getElementById('abono-historial-lista').innerHTML = abonos.length
-                ? abonos.map(a => `<div class="flex justify-between"><span>${(a.fecha||'').split(',')[0]} (${a.ref||'ABONO'})</span><b>Q${(parseFloat(a.monto)||0).toFixed(2)}</b></div>`).join('')
-                : '<div class="text-slate-400">Sin abonos previos.</div>';
+                ? abonos.map((a, idx) => {
+                    const aAnulado = !!a.anulado;
+                    const saldoDesp = !aAnulado && a.saldo_despues !== undefined && a.saldo_despues !== null
+                        ? `<span class="text-[9px] text-slate-500 ml-1">· Saldo: Q${(parseFloat(a.saldo_despues)||0).toFixed(2)}</span>`
+                        : '';
+                    const badgeAbAnul = aAnulado
+                        ? `<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[8px] font-black ml-1">ANULADO</span>`
+                        : '';
+                    return `<div class="flex justify-between items-center ${aAnulado ? 'bg-red-50/70 border-red-200 opacity-70' : 'bg-white/80 border-emerald-100'} px-2.5 py-1.5 rounded-lg border">
+                        <div>
+                            <div class="font-black text-slate-800 text-[11px] ${aAnulado ? 'line-through text-slate-500' : ''}">📅 ${escaparAtributoHtml(a.fecha || '---')}${badgeAbAnul}</div>
+                            <div class="text-[10px] ${aAnulado ? 'text-red-700' : 'text-emerald-700'} font-bold uppercase">#${idx + 1} · ${escaparAtributoHtml(a.ref || 'ABONO')}${saldoDesp}</div>
+                        </div>
+                        <b class="text-sm font-black ${aAnulado ? 'text-slate-400 line-through' : 'text-emerald-700'}">Q${(parseFloat(a.monto)||0).toFixed(2)}</b>
+                    </div>`;
+                }).join('')
+                : '<div class="text-slate-400">Sin abonos registrados todavía.</div>';
+
             document.getElementById('modal-abono').classList.replace('hidden', 'flex');
         }
 
         function cerrarModalAbono() { creditoSeleccionadoKey = null; document.getElementById('modal-abono').classList.replace('flex', 'hidden'); }
+
+        function devolverStockDeItems(itemsList) {
+            const devolverPorCod = new Map();
+            (itemsList || []).filter(i => i && !i.es_servicio).forEach(item => {
+                const codN = normalizarCodigoScanner(item.codigo);
+                const devolver = parseFloat(item.cant_real_descuento ?? item.cant) || 0;
+                if (codN && devolver > 0) {
+                    devolverPorCod.set(codN, Number(((devolverPorCod.get(codN) || 0) + devolver).toFixed(4)));
+                }
+            });
+            if (!devolverPorCod.size) return Promise.resolve(0);
+
+            const promesas = Array.from(devolverPorCod.entries()).map(([codN, devolver]) =>
+                resolverFbKeyProducto(codN).then(k => {
+                    if (!k) return 0;
+                    return database.ref(`${db.ruta_datos}/productos/${k}/stock`).transaction(curr =>
+                        Number(((parseFloat(curr) || 0) + devolver).toFixed(4))
+                    ).then(resTx => {
+                        if (resTx && resTx.committed && resTx.snapshot) {
+                            const valNube = parseFloat(resTx.snapshot.val());
+                            const prod = obtenerProductoPorCodigo(codN);
+                            if (prod && !isNaN(valNube)) prod.stock = Number(Math.max(0, valNube).toFixed(4));
+                        }
+                        return 1;
+                    });
+                })
+            );
+            return conTimeout(Promise.all(promesas), 15000, "Tiempo de espera agotado al devolver stock.").then(arr => arr.reduce((a, b) => a + b, 0));
+        }
+
+        function marcarTicketsCreditoAnulados(ventaIdsDirectos, ticketsSet, abonoTicketStr, fechasFiltroSet) {
+            const updates = {};
+            const idsDirectos = Array.from(ventaIdsDirectos || []).filter(Boolean);
+            idsDirectos.forEach(idV => {
+                updates[`${db.ruta_historial}ventas_historial/${idV}/estado`] = 'ANULADA';
+            });
+
+            const fechas = Array.from(fechasFiltroSet || []).filter(Boolean);
+            const consultas = fechas.map(ff =>
+                conTimeout(
+                    database.ref(`${db.ruta_historial}ventas_historial`).orderByChild('fecha_filtro').equalTo(ff).once('value'),
+                    12000
+                ).then(snap => {
+                    snap.forEach(ch => {
+                        const v = ch.val();
+                        if (!v || v.estado === 'ANULADA') return;
+                        const tStr = String(v.ticket || '');
+                        if ((v.es_credito && ticketsSet && ticketsSet.has(tStr)) || (abonoTicketStr && v.es_abono_credito && tStr === abonoTicketStr)) {
+                            updates[`${db.ruta_historial}ventas_historial/${ch.key}/estado`] = 'ANULADA';
+                        }
+                    });
+                }).catch(() => {})
+            );
+
+            return Promise.all(consultas).then(() => {
+                const totalTickets = Object.keys(updates).length;
+                if (!totalTickets) return 0;
+                return conTimeout(database.ref().update(updates), 12000).then(() => totalTickets);
+            });
+        }
+
+        function anularRetiroCredito(creditoKey, retiroIdx) {
+            if (db.rol !== 'ADMIN') return sysAlert("Solo el administrador puede anular retiros de crédito.");
+            if (!estaEnLinea()) return sysAlert("Conéctate a internet para anular un retiro y devolver el stock.");
+            if (procesandoAnulacionCredito) return;
+
+            const c = db.creditos.find(x => x.key === creditoKey);
+            if (!c || c.estado === 'ANULADO') return sysAlert("Este crédito ya está anulado.");
+            const retiros = obtenerRetirosCredito(c);
+            const retiroObj = retiros[retiroIdx];
+            if (!retiroObj || retiroObj.anulado) return sysAlert("Este retiro ya fue anulado.");
+
+            const retirosActivos = retiros.filter(r => !r.anulado);
+            if (retirosActivos.length <= 1) {
+                return sysConfirm(
+                    `Este es el único retiro activo del Folio #${c.folio} (${c.cliente}).\n¿Deseas ANULAR EL CRÉDITO COMPLETO y devolver toda su mercadería al inventario?`,
+                    () => anularCreditoCompleto(creditoKey),
+                    "Anular Crédito Completo"
+                );
+            }
+
+            const montoRetiro = parseFloat(retiroObj.total) || (retiroObj.det || []).reduce((acc, d) => acc + (parseFloat(d.cant)||0)*(parseFloat(d.pre)||0), 0);
+            const abonos = obtenerAbonosCredito(c);
+            const ticketStr = String(retiroObj.ticket || '');
+            const abonoLigado = ticketStr ? abonos.find(a => !a.anulado && String(a.ticket || '') === ticketStr) : null;
+            const montoAbonoLigado = abonoLigado ? (parseFloat(abonoLigado.monto) || 0) : 0;
+
+            const nuevoTotalEst = Number(Math.max(0, (parseFloat(c.total) || 0) - montoRetiro).toFixed(2));
+            const nuevoAbonadoEst = Number(Math.max(0, (parseFloat(c.abonado) || 0) - montoAbonoLigado).toFixed(2));
+
+            if (nuevoAbonadoEst > nuevoTotalEst + 0.009) {
+                return sysAlert(
+                    `⚠️ No se puede anular solo el Retiro #${retiroIdx + 1} porque el cliente ya abonó Q${nuevoAbonadoEst.toFixed(2)} y los demás retiros activos suman solo Q${nuevoTotalEst.toFixed(2)}.\n\nPara evitar saldo negativo, usa "🚫 Anular Crédito" para cancelar el folio completo y devolver el dinero al cliente.`,
+                    "Abonos Superan el Resto"
+                );
+            }
+
+            const msgConf =
+                `¿Anular el Retiro #${retiroIdx + 1} (Vale #${retiroObj.ticket || '---'}) del Folio #${c.folio} (${c.cliente})?\n\n` +
+                `• Monto a restar del crédito: Q${montoRetiro.toFixed(2)}\n` +
+                (montoAbonoLigado > 0 ? `• Abono ligado a este retiro: Q${montoAbonoLigado.toFixed(2)} (se anulará también en caja)\n` : '') +
+                `• Nuevo saldo del folio: Q${Number(Math.max(0, nuevoTotalEst - nuevoAbonadoEst).toFixed(2)).toFixed(2)}\n` +
+                `• Se devolverá el stock de los productos de este retiro a bodega.`;
+
+            sysConfirm(msgConf, () => {
+                procesandoAnulacionCredito = true;
+                let retiroAnuladoDatos = null;
+                let motivoAbort = '';
+                const ahoraStr = new Date().toLocaleString();
+                const refCred = database.ref(`${db.ruta_historial}creditos/${creditoKey}`);
+
+                conTimeout(new Promise((resolve, reject) => {
+                    refCred.transaction(curr => {
+                        if (!curr || curr.estado === 'ANULADO') { motivoAbort = 'El crédito ya está anulado.'; return; }
+                        const rList = obtenerRetirosCredito(curr);
+                        if (!rList[retiroIdx] || rList[retiroIdx].anulado) { motivoAbort = 'Este retiro ya fue anulado.'; return; }
+                        if (rList.filter(r => !r.anulado).length <= 1) { motivoAbort = 'Usa Anular Crédito Completo para el último retiro activo.'; return; }
+
+                        const target = rList[retiroIdx];
+                        target.anulado = true;
+                        target.fecha_anulacion = ahoraStr;
+
+                        const aList = obtenerAbonosCredito(curr);
+                        const tRef = String(target.ticket || '');
+                        if (tRef) {
+                            aList.forEach(a => {
+                                if (!a.anulado && String(a.ticket || '') === tRef) {
+                                    a.anulado = true;
+                                    a.fecha_anulacion = ahoraStr;
+                                }
+                            });
+                        }
+
+                        const totalRecalc = Number(rList.filter(r => !r.anulado).reduce((acc, r) => {
+                            const sub = parseFloat(r.total) || (r.det || []).reduce((s, d) => s + (parseFloat(d.cant)||0)*(parseFloat(d.pre)||0), 0);
+                            return acc + sub;
+                        }, 0).toFixed(2));
+
+                        const abonadoRecalc = Number(aList.filter(a => !a.anulado).reduce((acc, a) => acc + (parseFloat(a.monto) || 0), 0).toFixed(2));
+                        if (abonadoRecalc > totalRecalc + 0.009) {
+                            motivoAbort = 'Los abonos registrados superan el total restante. Anula el crédito completo.';
+                            return;
+                        }
+
+                        const saldoRecalc = Number(Math.max(0, totalRecalc - abonadoRecalc).toFixed(2));
+                        const detActivos = [];
+                        rList.filter(r => !r.anulado).forEach(r => {
+                            (r.det || []).forEach(d => detActivos.push({ ...d, fecha_retiro: r.fecha || '', ticket_ref: r.ticket || '' }));
+                        });
+
+                        retiroAnuladoDatos = {
+                            det: target.det || [],
+                            venta_id: target.venta_id || (retiroIdx === 0 ? curr.venta_id : ''),
+                            ticket: target.ticket || '',
+                            fecha_filtro: target.fecha_filtro || curr.fecha_filtro || '',
+                            folio: curr.folio,
+                            nuevoSaldo: saldoRecalc
+                        };
+
+                        curr.retiros = rList;
+                        curr.abonos = aList;
+                        curr.det = detActivos;
+                        curr.total = totalRecalc;
+                        curr.abonado = abonadoRecalc;
+                        curr.saldo = saldoRecalc;
+                        curr.estado = saldoRecalc <= 0.009 ? 'PAGADO' : 'PENDIENTE';
+                        return curr;
+                    }, (err, committed, snap) => {
+                        if (err) reject(err);
+                        else if (!committed) reject(new Error(motivoAbort || 'No se pudo anular el retiro.'));
+                        else resolve(snap.val());
+                    });
+                }), 12000).then(credAct => {
+                    const ventaIds = new Set();
+                    if (retiroAnuladoDatos?.venta_id) ventaIds.add(retiroAnuladoDatos.venta_id);
+                    const ticketsSet = new Set();
+                    if (retiroAnuladoDatos?.ticket) ticketsSet.add(String(retiroAnuladoDatos.ticket));
+                    const fechasSet = new Set();
+                    if (retiroAnuladoDatos?.fecha_filtro) fechasSet.add(retiroAnuladoDatos.fecha_filtro);
+
+                    return Promise.all([
+                        devolverStockDeItems(retiroAnuladoDatos?.det || []),
+                        marcarTicketsCreditoAnulados(ventaIds, ticketsSet, '', fechasSet)
+                    ]).then(([prodsDevueltos]) => {
+                        const idxLocal = db.creditos.findIndex(x => x.key === creditoKey);
+                        if (idxLocal > -1) db.creditos[idxLocal] = { key: creditoKey, ...credAct };
+                        programarPersistencia();
+                        render();
+                        renderCreditos();
+                        if (creditoSeleccionadoKey === creditoKey) abrirModalAbono(creditoKey);
+                        sysAlert(
+                            `✅ Retiro #${retiroIdx + 1} anulado correctamente.\n• Productos devueltos al stock: ${prodsDevueltos}\n• Nuevo saldo del Folio #${credAct.folio}: Q${(parseFloat(credAct.saldo)||0).toFixed(2)}` +
+                            (montoAbonoLigado > 0 ? `\n• Recuerda devolver Q${montoAbonoLigado.toFixed(2)} al cliente por el abono ligado a ese retiro.` : ''),
+                            "Retiro Anulado"
+                        );
+                    });
+                }).catch(err => {
+                    sysAlert("❌ " + (err?.message || "No se pudo anular el retiro."), "Error");
+                }).finally(() => {
+                    procesandoAnulacionCredito = false;
+                });
+            }, "Confirmar Anulación de Retiro");
+        }
+
+        function anularCreditoCompleto(creditoKey) {
+            if (db.rol !== 'ADMIN') return sysAlert("Solo el administrador puede anular créditos.");
+            if (!estaEnLinea()) return sysAlert("Conéctate a internet para anular un crédito y devolver el stock.");
+            if (procesandoAnulacionCredito) return;
+
+            const c = db.creditos.find(x => x.key === creditoKey);
+            if (!c || c.estado === 'ANULADO') return sysAlert("Este crédito ya está anulado.");
+
+            const retirosAct = obtenerRetirosCredito(c).filter(r => !r.anulado);
+            const abonadoAct = parseFloat(c.abonado) || 0;
+            const totalAct = parseFloat(c.total) || 0;
+
+            const msg =
+                `⚠️ ¿ANULAR COMPLETAMENTE el Crédito #${c.folio} de ${c.cliente}?\n\n` +
+                `• Retiros activos a revertir: ${retirosAct.length} (Total Q${totalAct.toFixed(2)})\n` +
+                `• Todo el stock de esos productos volverá al inventario.\n` +
+                `• Los tickets del crédito y abonos se marcarán ANULADA en Tickets, Caja y Reportes.\n` +
+                (abonadoAct > 0 ? `\n💵 ATENCIÓN: Esta cuenta tiene Q${abonadoAct.toFixed(2)} en abonos/anticipos cobrados que deberás reintegrar al cliente.` : '');
+
+            sysConfirm(msg, () => {
+                procesandoAnulacionCredito = true;
+                let itemsADevolver = [];
+                const ventaIds = new Set();
+                const ticketsSet = new Set();
+                const fechasSet = new Set();
+                let folioNum = c.folio;
+                const ahoraStr = new Date().toLocaleString();
+                const refCred = database.ref(`${db.ruta_historial}creditos/${creditoKey}`);
+
+                conTimeout(new Promise((resolve, reject) => {
+                    refCred.transaction(curr => {
+                        if (!curr || curr.estado === 'ANULADO') return;
+
+                        folioNum = curr.folio;
+                        if (curr.venta_id) ventaIds.add(curr.venta_id);
+                        if (curr.fecha_filtro) fechasSet.add(curr.fecha_filtro);
+
+                        const rList = obtenerRetirosCredito(curr);
+                        itemsADevolver = [];
+                        rList.forEach(r => {
+                            if (!r.anulado) {
+                                (r.det || []).forEach(d => itemsADevolver.push(d));
+                                if (r.venta_id) ventaIds.add(r.venta_id);
+                                if (r.ticket) ticketsSet.add(String(r.ticket));
+                                if (r.fecha_filtro) fechasSet.add(r.fecha_filtro);
+                                r.anulado = true;
+                                r.fecha_anulacion = ahoraStr;
+                            }
+                        });
+
+                        const aList = obtenerAbonosCredito(curr);
+                        aList.forEach(a => {
+                            if (!a.anulado) {
+                                if (a.venta_id) ventaIds.add(a.venta_id);
+                                if (a.fecha_filtro) fechasSet.add(a.fecha_filtro);
+                                a.anulado = true;
+                                a.fecha_anulacion = ahoraStr;
+                            }
+                        });
+
+                        curr.total_antes_anulacion = parseFloat(curr.total) || 0;
+                        curr.abonado_antes_anulacion = parseFloat(curr.abonado) || 0;
+                        curr.saldo_antes_anulacion = parseFloat(curr.saldo) || 0;
+                        curr.total = 0;
+                        curr.abonado = 0;
+                        curr.saldo = 0;
+                        curr.estado = 'ANULADO';
+                        curr.fecha_anulacion = ahoraStr;
+                        curr.retiros = rList;
+                        curr.abonos = aList;
+                        return curr;
+                    }, (err, committed, snap) => {
+                        if (err) reject(err);
+                        else if (!committed) reject(new Error("El crédito ya fue anulado previamente."));
+                        else resolve(snap.val());
+                    });
+                }), 12000).then(credAct => {
+                    const abonoTicketStr = folioNum ? `AB-${folioNum}` : '';
+                    return Promise.all([
+                        devolverStockDeItems(itemsADevolver),
+                        marcarTicketsCreditoAnulados(ventaIds, ticketsSet, abonoTicketStr, fechasSet)
+                    ]).then(([prodsDevueltos, ticketsAnulados]) => {
+                        const idxLocal = db.creditos.findIndex(x => x.key === creditoKey);
+                        if (idxLocal > -1) db.creditos[idxLocal] = { key: creditoKey, ...credAct };
+                        programarPersistencia();
+                        if (creditoSeleccionadoKey === creditoKey) cerrarModalAbono();
+                        render();
+                        renderCreditos();
+                        sysAlert(
+                            `✅ Crédito #${folioNum} ANULADO correctamente.\n• Productos restaurados en inventario: ${prodsDevueltos}\n• Tickets/abonos marcados ANULADA: ${ticketsAnulados}` +
+                            (abonadoAct > 0 ? `\n• Abonos que habían sido cobrados: Q${abonadoAct.toFixed(2)}` : ''),
+                            "Crédito Anulado"
+                        );
+                    });
+                }).catch(err => {
+                    sysAlert("❌ " + (err?.message || "No se pudo anular el crédito."), "Error");
+                }).finally(() => {
+                    procesandoAnulacionCredito = false;
+                });
+            }, "Anular Crédito Completo");
+        }
 
         function confirmarAbono() {
             if (!creditoSeleccionadoKey || procesandoAbonoEnCurso) return;
@@ -2658,13 +3495,14 @@
             if (btnAb) { btnAb.disabled = true; btnAb.innerText = "GUARDANDO ABONO..."; }
             const liberarAbono = () => {
                 procesandoAbonoEnCurso = false;
-                if (btnAb) { btnAb.disabled = false; btnAb.innerText = "Guardar Abono e Imprimir"; }
+                if (btnAb) { btnAb.disabled = false; btnAb.innerText = "Guardar Abono e Imprimir Estado de Cuenta"; }
             };
 
+            const idTicketAbono = database.ref(`${db.ruta_historial}ventas_historial`).push().key;
             const refCred = database.ref(`${db.ruta_historial}creditos/${creditoSeleccionadoKey}`);
             conTimeout(new Promise((resolve, reject) => {
                 refCred.transaction(curr => {
-                    if (!curr) return curr;
+                    if (!curr || curr.estado === 'ANULADO') return;
                     const saldoActual = parseFloat(curr.saldo) || 0;
                     if (monto > saldoActual + 0.009) return;
                     const nuevoSaldo = Number(Math.max(0, saldoActual - monto).toFixed(2));
@@ -2672,14 +3510,14 @@
                     const f = new Date();
                     const fechaFiltro = `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
                     const abonos = Array.isArray(curr.abonos) ? curr.abonos : Object.values(curr.abonos || {});
-                    abonos.push({ fecha: f.toLocaleString(), fecha_filtro: fechaFiltro, monto, ref });
+                    abonos.push({ fecha: f.toLocaleString(), fecha_filtro: fechaFiltro, timestamp: Date.now(), monto, ref, venta_id: idTicketAbono, saldo_despues: nuevoSaldo });
                     curr.abonado = nuevoAbonado;
                     curr.saldo = nuevoSaldo;
                     curr.estado = nuevoSaldo <= 0 ? 'PAGADO' : 'PENDIENTE';
                     curr.abonos = abonos;
                     return curr;
                 }, (err, committed, snap) => {
-                    if (err || !committed) reject(err || new Error("Monto excede el saldo o error de red."));
+                    if (err || !committed) reject(err || new Error("Monto excede el saldo, crédito anulado o error de red."));
                     else resolve(snap.val());
                 });
             }), 12000).then(cAct => {
@@ -2692,7 +3530,7 @@
                     es_abono_credito: true, cliente: cAct.cliente, saldo_restante: cAct.saldo,
                     det: [{ codigo: 'ABONO', nombre: `ABONO CRÉDITO #${cAct.folio} (${cAct.cliente})`, unidad: 'UNIDAD', cant: 1, pre: monto, costo_uni: 0, es_servicio: true }]
                 };
-                return conTimeout(database.ref(`${db.ruta_historial}ventas_historial`).push(ticketAbono), 12000).then(() => {
+                return conTimeout(database.ref(`${db.ruta_historial}ventas_historial/${idTicketAbono}`).set(ticketAbono), 12000).then(() => {
                     liberarAbono();
                     cerrarModalAbono();
                     render();
@@ -2745,18 +3583,172 @@
             if (!c) return;
             const nombreNegocio = db.config?.nombre_tienda || "FERRETERÍA";
             const tel = db.config?.telefono || "00000000";
+            const mensajeGracias = db.config?.mensaje_ticket || "¡GRACIAS POR SU COMPRA!";
             const ancho = db.config?.tamano_ticket || '72mm';
+            const esA4 = ancho === '100%';
             const pa = document.getElementById('print-area');
             pa.className = "ticket-mode";
             const vencFmt = formatearFechaISO(c.vencimiento);
-            const estilo = ancho === '100%'
-                ? "width:100%; max-width:180mm; margin:0 auto; font-family:Arial,sans-serif; font-size:13px; padding:8mm; color:#000; text-transform:uppercase;"
-                : `width:${ancho}; margin:0 auto; font-family:Arial,sans-serif; font-size:11px; padding:2mm; color:#000; text-transform:uppercase;`;
-            pa.innerHTML = `<div style="${estilo}">
-                <div style="text-align:center;">${bloqueLogoHTML(ancho==='100%')}<b>${nombreNegocio}</b><br>TEL: ${tel}<br><b>ESTADO DE CUENTA / ABONO</b></div>
-                <hr style="border:1px dashed #000; margin:8px 0">
-                <div>Cliente: <b>${escaparAtributoHtml(c.cliente)}</b>${c.telefono ? `<br>Tel: ${escaparAtributoHtml(c.telefono)}` : ''}${c.direccion ? `<br>Dirección: ${escaparAtributoHtml(c.direccion)}` : ''}<br>Folio: #${c.folio}${vencFmt ? `<br><b>Fecha Límite de Pago: ${vencFmt}</b>` : ''}<br>Total Crédito: Q${(parseFloat(c.total)||0).toFixed(2)}<br>Abonado: Q${(parseFloat(c.abonado)||0).toFixed(2)}${ultimoAbono!==null?`<br>Abono Hoy: <b>Q${Number(ultimoAbono).toFixed(2)}</b>`:''}<br><b>Saldo Pendiente: Q${(parseFloat(c.saldo)||0).toFixed(2)}</b></div>
-            </div>`;
+            const retiros = obtenerRetirosCredito(c);
+            const abonos = obtenerAbonosCredito(c);
+            const esAnulado = c.estado === 'ANULADO';
+            const saldoActual = esAnulado ? 0 : (parseFloat(c.saldo) || 0);
+            const estadoTxt = esAnulado ? 'ANULADO' : (saldoActual <= 0.009 ? 'PAGADO' : 'PENDIENTE');
+            const retirosActCount = retiros.filter(r => !r.anulado).length;
+            const abonosActCount = abonos.filter(a => !a.anulado).length;
+            const impresoEl = new Date().toLocaleString();
+
+            if (esA4) {
+                const retirosHTML = retiros.map((r, idx) => {
+                    const rAnul = !!r.anulado;
+                    const subR = parseFloat(r.total) || (r.det || []).reduce((acc, d) => acc + (parseFloat(d.cant)||0)*(parseFloat(d.pre)||0), 0);
+                    const filasR = (r.det || []).map(d => {
+                        const cant = parseFloat(d.cant) || 0;
+                        const pre = parseFloat(d.pre) || 0;
+                        const stT = rAnul ? 'text-decoration:line-through; color:#666;' : '';
+                        return `<tr style="${stT}">
+                            <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${fmtCant(cant)} ${etiquetaUnidad(d)}</td>
+                            <td style="border:1px solid #000; padding:4px 6px;">${escaparAtributoHtml(d.nombre)}</td>
+                            <td style="border:1px solid #000; padding:4px 6px; text-align:right;">Q${pre.toFixed(2)}</td>
+                            <td style="border:1px solid #000; padding:4px 6px; text-align:right;">Q${(cant * pre).toFixed(2)}</td>
+                        </tr>`;
+                    }).join('');
+                    return `<div style="margin-bottom:10px; page-break-inside:avoid; ${rAnul ? 'opacity:0.7;' : ''}">
+                        <div style="background:${rAnul ? '#fee2e2' : '#e2e8f0'}; border:1px solid #000; border-bottom:none; padding:5px 8px; font-weight:bold; display:flex; justify-content:space-between; font-size:11px;">
+                            <span>RETIRO #${idx + 1} · FECHA Y HORA: ${escaparAtributoHtml(r.fecha || '---')}${r.ticket ? ` · VALE #${r.ticket}` : ''}${rAnul ? ' [ANULADO]' : ''}</span>
+                            <span style="${rAnul ? 'text-decoration:line-through;' : ''}">SUBTOTAL: Q${subR.toFixed(2)}</span>
+                        </div>
+                        <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                            <thead>
+                                <tr style="background:#f8fafc;">
+                                    <th style="border:1px solid #000; padding:4px 6px; width:85px; text-align:center;">CANT.</th>
+                                    <th style="border:1px solid #000; padding:4px 6px; text-align:left;">PRODUCTO</th>
+                                    <th style="border:1px solid #000; padding:4px 6px; width:85px; text-align:right;">P. UNIT</th>
+                                    <th style="border:1px solid #000; padding:4px 6px; width:95px; text-align:right;">TOTAL</th>
+                                </tr>
+                            </thead>
+                            <tbody>${filasR}</tbody>
+                        </table>
+                    </div>`;
+                }).join('');
+
+                const abonosHTML = abonos.length
+                    ? `<table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:4px;">
+                        <thead>
+                            <tr style="background:#f1f5f9;">
+                                <th style="border:1px solid #000; padding:4px 6px; text-align:left;">FECHA Y HORA</th>
+                                <th style="border:1px solid #000; padding:4px 6px; text-align:left;">DETALLE / REFERENCIA</th>
+                                <th style="border:1px solid #000; padding:4px 6px; text-align:right; width:110px;">ABONO</th>
+                            </tr>
+                        </thead>
+                        <tbody>${abonos.map(a => {
+                            const aAnul = !!a.anulado;
+                            const stA = aAnul ? 'text-decoration:line-through; color:#666; background:#fee2e2;' : '';
+                            return `<tr style="${stA}">
+                            <td style="border:1px solid #000; padding:4px 6px;">${escaparAtributoHtml(a.fecha || '---')}</td>
+                            <td style="border:1px solid #000; padding:4px 6px;">${escaparAtributoHtml(a.ref || 'ABONO')}${aAnul ? ' [ANULADO]' : ''}</td>
+                            <td style="border:1px solid #000; padding:4px 6px; text-align:right; font-weight:bold;">Q${(parseFloat(a.monto)||0).toFixed(2)}</td>
+                        </tr>`;
+                        }).join('')}</tbody>
+                    </table>`
+                    : '<div style="border:1px dashed #000; padding:6px; font-size:11px;">SIN ABONOS REGISTRADOS HASTA LA FECHA.</div>';
+
+                pa.innerHTML = `<div style="width:100%; max-width:185mm; margin:0 auto; font-family:Arial,sans-serif; font-size:12px; padding:8mm; color:#000; text-transform:uppercase;">
+                    <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:10px;">
+                        ${bloqueLogoHTML(true)}
+                        <b style="font-size:20px">${escaparAtributoHtml(nombreNegocio)}</b><br>
+                        <span>TEL: ${escaparAtributoHtml(tel)}</span><br>
+                        <b style="font-size:14px;">ESTADO DE CUENTA DETALLADO · FOLIO #${c.folio}${esAnulado ? ' [ANULADO]' : ''}</b><br>
+                        <span style="font-size:10px;">EMITIDO: ${impresoEl}</span>
+                    </div>
+
+                    <div style="border:2px solid #000; background:#f8fafc; padding:8px 12px; margin-bottom:12px; font-size:12px; line-height:1.45;">
+                        <div><b>CLIENTE:</b> ${escaparAtributoHtml(c.cliente)}${c.telefono ? ` &nbsp;|&nbsp; <b>TEL:</b> ${escaparAtributoHtml(c.telefono)}` : ''}</div>
+                        ${c.direccion ? `<div><b>DIRECCIÓN:</b> ${escaparAtributoHtml(c.direccion)}</div>` : ''}
+                        <div><b>APERTURA:</b> ${escaparAtributoHtml(c.fecha || '---')}${vencFmt ? ` &nbsp;|&nbsp; <b>FECHA LÍMITE:</b> ${vencFmt}` : ''} &nbsp;|&nbsp; <b>ESTADO:</b> ${estadoTxt}${esAnulado && c.fecha_anulacion ? ` (${escaparAtributoHtml(c.fecha_anulacion)})` : ''}</div>
+                    </div>
+
+                    <div style="font-weight:900; font-size:12px; margin-bottom:6px; border-bottom:1px solid #000; padding-bottom:2px;">1. PRODUCTOS RETIRADOS AL CRÉDITO (${retirosActCount} ACTIVO(S))</div>
+                    ${retirosHTML}
+
+                    <div style="font-weight:900; font-size:12px; margin-top:12px; margin-bottom:4px; border-bottom:1px solid #000; padding-bottom:2px;">2. HISTORIAL DE ABONOS (${abonosActCount} ACTIVO(S))</div>
+                    ${abonosHTML}
+
+                    <div style="width:300px; margin-left:auto; margin-top:14px; border:2px solid #000; padding:8px 12px; font-size:12px; line-height:1.6;">
+                        <div style="display:flex; justify-content:space-between;"><span>TOTAL ACUMULADO:</span><b>Q${(parseFloat(c.total)||0).toFixed(2)}</b></div>
+                        <div style="display:flex; justify-content:space-between;"><span>TOTAL ABONADO:</span><b>Q${(parseFloat(c.abonado)||0).toFixed(2)}</b></div>
+                        ${ultimoAbono !== null ? `<div style="display:flex; justify-content:space-between; border-top:1px dashed #000; padding-top:2px;"><span>ABONO HOY:</span><b>Q${Number(ultimoAbono).toFixed(2)}</b></div>` : ''}
+                        <div style="display:flex; justify-content:space-between; border-top:2px solid #000; margin-top:4px; padding-top:4px; font-size:15px;"><b>SALDO PENDIENTE:</b><b>Q${saldoActual.toFixed(2)}</b></div>
+                    </div>
+
+                    <div style="margin-top:34px; display:flex; justify-content:space-around; text-align:center; font-size:11px;">
+                        <div>_____________________________<br>FIRMA DEL CLIENTE</div>
+                        <div>_____________________________<br>DESPACHO / CAJA</div>
+                    </div>
+                    <div style="text-align:center; margin-top:16px; font-weight:bold; font-size:11px;">${escaparAtributoHtml(mensajeGracias)}</div>
+                </div>`;
+            } else {
+                const retirosTermHTML = retiros.map((r, idx) => {
+                    const rAnul = !!r.anulado;
+                    const subR = parseFloat(r.total) || (r.det || []).reduce((acc, d) => acc + (parseFloat(d.cant)||0)*(parseFloat(d.pre)||0), 0);
+                    const itemsT = (r.det || []).map(d => {
+                        const cant = parseFloat(d.cant) || 0;
+                        const pre = parseFloat(d.pre) || 0;
+                        return `<div style="margin-bottom:2px; ${rAnul ? 'text-decoration:line-through; color:#666;' : ''}">
+                            <div style="display:flex; justify-content:space-between; font-size:10px;">
+                                <span>${String(d.nombre||'').substring(0,22)}</span>
+                                <span>Q${(cant * pre).toFixed(2)}</span>
+                            </div>
+                            <div style="font-size:9px; color:#444;">${fmtCant(cant)} ${etiquetaUnidad(d)} x Q${pre.toFixed(2)}</div>
+                        </div>`;
+                    }).join('');
+                    return `<div style="margin-bottom:6px; border-bottom:1px dotted #000; padding-bottom:4px;">
+                        <div style="font-size:9.5px; font-weight:bold; background:#eee; padding:2px 3px;">R${idx + 1} · ${escaparAtributoHtml(r.fecha || '---')}${r.ticket ? ` (#${r.ticket})` : ''}${rAnul ? ' [ANULADO]' : ''}</div>
+                        ${itemsT}
+                        <div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:bold; ${rAnul ? 'text-decoration:line-through;' : ''}"><span>SUBTOTAL R${idx + 1}:</span><span>Q${subR.toFixed(2)}</span></div>
+                    </div>`;
+                }).join('');
+
+                const abonosTermHTML = abonos.length
+                    ? abonos.map(a => {
+                        const aAnul = !!a.anulado;
+                        return `<div style="margin-bottom:3px; font-size:9.5px; ${aAnul ? 'text-decoration:line-through; color:#666;' : ''}">
+                        <div style="display:flex; justify-content:space-between;"><span>${escaparAtributoHtml(a.fecha || '---')}</span><b>Q${(parseFloat(a.monto)||0).toFixed(2)}</b></div>
+                        <div style="font-size:8.5px; color:#444;">${escaparAtributoHtml(a.ref || 'ABONO')}${aAnul ? ' [ANULADO]' : ''}</div>
+                    </div>`;
+                    }).join('')
+                    : '<div style="font-size:9.5px;">SIN ABONOS REGISTRADOS</div>';
+
+                pa.innerHTML = `<div style="width:${ancho}; margin:0 auto; font-family:Arial,sans-serif; font-size:11px; padding:2mm; color:#000; text-transform:uppercase;">
+                    <div style="text-align:center;">
+                        ${bloqueLogoHTML(false)}
+                        <b style="font-size:14px">${escaparAtributoHtml(nombreNegocio)}</b><br>
+                        TEL: ${escaparAtributoHtml(tel)}<br>
+                        <b>ESTADO DE CUENTA #${c.folio}</b><br>
+                        <span style="font-size:9px;">${impresoEl}</span>
+                    </div>
+                    <hr style="border:1px dashed #000; margin:6px 0">
+                    <div style="font-size:10px; line-height:1.35;">
+                        <b>CLIENTE:</b> ${escaparAtributoHtml(c.cliente)}<br>
+                        ${c.telefono ? `<b>TEL:</b> ${escaparAtributoHtml(c.telefono)}<br>` : ''}
+                        ${c.direccion ? `<b>DIR:</b> ${escaparAtributoHtml(c.direccion)}<br>` : ''}
+                        ${vencFmt ? `<b>LÍMITE PAGO:</b> ${vencFmt}<br>` : ''}
+                        <b>ESTADO:</b> ${estadoTxt}
+                    </div>
+                    <hr style="border:1px dashed #000; margin:6px 0">
+                    <div style="font-weight:bold; font-size:10px; margin-bottom:4px;">PRODUCTOS RETIRADOS:</div>
+                    ${retirosTermHTML}
+                    <div style="font-weight:bold; font-size:10px; margin:6px 0 3px 0;">HISTORIAL DE ABONOS:</div>
+                    ${abonosTermHTML}
+                    <hr style="border:1px dashed #000; margin:6px 0">
+                    <div style="display:flex; justify-content:space-between; font-size:10px;"><span>TOTAL CRÉDITO:</span><b>Q${(parseFloat(c.total)||0).toFixed(2)}</b></div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px;"><span>TOTAL ABONADO:</span><b>Q${(parseFloat(c.abonado)||0).toFixed(2)}</b></div>
+                    ${ultimoAbono !== null ? `<div style="display:flex; justify-content:space-between; font-size:10px;"><span>ABONO HOY:</span><b>Q${Number(ultimoAbono).toFixed(2)}</b></div>` : ''}
+                    <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:bold; border-top:1px solid #000; margin-top:4px; padding-top:4px;"><span>SALDO PEND.:</span><span>Q${saldoActual.toFixed(2)}</span></div>
+                    <div style="margin-top:20px; text-align:center; font-size:9.5px;">______________________<br>FIRMA CLIENTE</div>
+                    <br><center style="font-size:10px;">${escaparAtributoHtml(mensajeGracias)}</center>
+                </div>`;
+            }
             ejecutarImpresionSegura();
         }
 
@@ -2768,25 +3760,45 @@
             const pa = document.getElementById('print-area');
             pa.className = "ticket-mode";
 
+            const tituloDoc = v.es_ampliacion_credito
+                ? `RETIRO CRÉDITO · FOLIO #${v.folio_credito || ''} (VALE #${v.ticket})`
+                : (v.es_credito ? `CRÉDITO #${v.ticket}` : `COMPROBANTE #${v.ticket}`);
+
             if (anchoPapel === '100%') {
                 const filas = (v.det||[]).map(d => {
                     const und = etiquetaUnidad(d);
                     const sub = (parseFloat(d.cant)||0) * (parseFloat(d.pre)||0);
-                    return `<tr><td>${d.codigo||'---'}</td><td style="text-align:center;">${fmtCant(d.cant)} ${und}</td><td>${d.nombre}</td><td style="text-align:right;">Q${(parseFloat(d.pre)||0).toFixed(2)}</td><td style="text-align:right;">Q${sub.toFixed(2)}</td></tr>`;
+                    return `<tr><td>${d.codigo||'---'}</td><td style="text-align:center;">${fmtCant(d.cant)} ${und}</td><td>${escaparAtributoHtml(d.nombre)}</td><td style="text-align:right;">Q${(parseFloat(d.pre)||0).toFixed(2)}</td><td style="text-align:right;">Q${sub.toFixed(2)}</td></tr>`;
                 }).join('');
+                let totalesA4 = '';
+                if (v.es_ampliacion_credito) {
+                    totalesA4 = `
+                        <div>RETIRO HOY: <b>Q${(parseFloat(v.total)||0).toFixed(2)}</b></div>
+                        <div>SALDO ANTERIOR: Q${(parseFloat(v.saldo_anterior)||0).toFixed(2)}</div>
+                        ${(parseFloat(v.pagado_inicial)||0) > 0 ? `<div>ABONO HOY: Q${(parseFloat(v.pagado_inicial)||0).toFixed(2)}</div>` : ''}
+                        <div style="border-top:1px solid #000; margin-top:4px; padding-top:4px;"><b>NUEVO SALDO FOLIO #${v.folio_credito||''}: Q${(parseFloat(v.saldo_nuevo)||0).toFixed(2)}</b></div>`;
+                } else if (v.es_credito) {
+                    totalesA4 = `
+                        <div>TOTAL: <b>Q${(parseFloat(v.total)||0).toFixed(2)}</b></div>
+                        <div>ANTICIPO: Q${(parseFloat(v.pagado_inicial)||0).toFixed(2)}</div>
+                        <div><b>SALDO: Q${Math.max(0,(v.total||0)-(v.pagado_inicial||0)).toFixed(2)}</b></div>`;
+                } else {
+                    totalesA4 = `
+                        <div>TOTAL: <b>Q${(parseFloat(v.total)||0).toFixed(2)}</b></div>
+                        <div>EFECTIVO: Q${(parseFloat(v.pago)||0).toFixed(2)}</div>
+                        <div>CAMBIO: Q${Math.max(0,(v.pago||0)-(v.total||0)).toFixed(2)}</div>`;
+                }
                 pa.innerHTML = `<div style="width:100%; max-width:185mm; margin:0 auto; font-family:Arial,sans-serif; font-size:12px; padding:8mm; color:#000; text-transform:uppercase;">
                     <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:12px;">
-                        ${bloqueLogoHTML(true)}<b style="font-size:20px">${nombreNegocio}</b><br>
-                        <span>TEL: ${telefonoNegocio}</span><br>
-                        <span>${v.es_credito?'CRÉDITO':'COMPROBANTE'} #${v.ticket} | ${v.fecha}</span>
+                        ${bloqueLogoHTML(true)}<b style="font-size:20px">${escaparAtributoHtml(nombreNegocio)}</b><br>
+                        <span>TEL: ${escaparAtributoHtml(telefonoNegocio)}</span><br>
+                        <span><b>${tituloDoc}</b> | ${escaparAtributoHtml(v.fecha || '')}</span>
                     </div>
                     ${bloqueDatosEnvioTicketHTML(v, true)}
                     <table style="width:100%; border-collapse:collapse;"><thead><tr><th>CÓDIGO</th><th>CANT.</th><th>PRODUCTO</th><th>P. UNIT</th><th>SUBTOTAL</th></tr></thead><tbody>${filas}</tbody></table>
-                    <div style="width:260px; margin-left:auto; margin-top:10px;">
-                        <div>TOTAL: <b>Q${(parseFloat(v.total)||0).toFixed(2)}</b></div>
-                        ${v.es_credito ? `<div>ANTICIPO: Q${(parseFloat(v.pagado_inicial)||0).toFixed(2)}</div><div><b>SALDO: Q${Math.max(0,(v.total||0)-(v.pagado_inicial||0)).toFixed(2)}</b></div>` : `<div>EFECTIVO: Q${(parseFloat(v.pago)||0).toFixed(2)}</div><div>CAMBIO: Q${Math.max(0,(v.pago||0)-(v.total||0)).toFixed(2)}</div>`}
-                    </div>
-                    <div style="text-align:center; margin-top:20px; font-weight:bold;">${mensajeGracias}</div>
+                    <div style="width:290px; margin-left:auto; margin-top:10px; line-height:1.5;">${totalesA4}</div>
+                    ${v.es_credito ? `<div style="margin-top:28px; text-align:center; font-size:11px;">_____________________________<br>FIRMA DE RECIBIDO (CLIENTE)</div>` : ''}
+                    <div style="text-align:center; margin-top:20px; font-weight:bold;">${escaparAtributoHtml(mensajeGracias)}</div>
                 </div>`;
             } else {
                 const detHTML = (v.det||[]).map(d => {
@@ -2794,13 +3806,30 @@
                     const sub = (parseFloat(d.cant)||0) * (parseFloat(d.pre)||0);
                     return `<div style="margin-bottom:4px"><div style="display:flex;justify-content:space-between"><span>${String(d.nombre||'').substring(0,22)}</span><span>Q${sub.toFixed(2)}</span></div><div style="font-size:9px;color:#555">${fmtCant(d.cant)} ${und} x Q${(parseFloat(d.pre)||0).toFixed(2)}</div></div>`;
                 }).join('');
+                let totalesTerm = '';
+                if (v.es_ampliacion_credito) {
+                    totalesTerm = `
+                        <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>RETIRO HOY:</span><span>Q${(parseFloat(v.total)||0).toFixed(2)}</span></div>
+                        <div style="display:flex;justify-content:space-between;font-size:10px;"><span>SALDO ANT.:</span><span>Q${(parseFloat(v.saldo_anterior)||0).toFixed(2)}</span></div>
+                        ${(parseFloat(v.pagado_inicial)||0) > 0 ? `<div style="display:flex;justify-content:space-between;font-size:10px;"><span>ABONO HOY:</span><span>Q${(parseFloat(v.pagado_inicial)||0).toFixed(2)}</span></div>` : ''}
+                        <div style="display:flex;justify-content:space-between;font-weight:bold;border-top:1px solid #000;margin-top:3px;padding-top:3px;"><span>NUEVO SALDO:</span><span>Q${(parseFloat(v.saldo_nuevo)||0).toFixed(2)}</span></div>`;
+                } else if (v.es_credito) {
+                    totalesTerm = `
+                        <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>Q${(parseFloat(v.total)||0).toFixed(2)}</span></div>
+                        <div style="display:flex;justify-content:space-between;font-size:10px;"><span>ANTICIPO:</span><span>Q${(parseFloat(v.pagado_inicial)||0).toFixed(2)}</span></div>
+                        <div style="display:flex;justify-content:space-between;font-size:10px;"><span>SALDO:</span><span>Q${Math.max(0,(v.total||0)-(v.pagado_inicial||0)).toFixed(2)}</span></div>`;
+                } else {
+                    totalesTerm = `
+                        <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>Q${(parseFloat(v.total)||0).toFixed(2)}</span></div>
+                        <div style="display:flex;justify-content:space-between;font-size:10px;"><span>EFECTIVO:</span><span>Q${(parseFloat(v.pago)||0).toFixed(2)}</span></div>`;
+                }
                 pa.innerHTML = `<div style="width:${anchoPapel}; margin:0 auto; font-family:Arial,sans-serif; font-size:11px; padding:2mm; color:#000; text-transform:uppercase;">
-                    <div style="text-align:center;">${bloqueLogoHTML(false)}<b style="font-size:16px">${nombreNegocio}</b><br>TEL: ${telefonoNegocio}<br>${v.es_credito ? 'CRÉDITO ' : ''}#${v.ticket} | ${String(v.fecha||'').split(',')[0]}</div>
+                    <div style="text-align:center;">${bloqueLogoHTML(false)}<b style="font-size:16px">${escaparAtributoHtml(nombreNegocio)}</b><br>TEL: ${escaparAtributoHtml(telefonoNegocio)}<br><b>${tituloDoc}</b><br><span style="font-size:9.5px;">${escaparAtributoHtml(v.fecha||'')}</span></div>
                     ${bloqueDatosEnvioTicketHTML(v, false)}
                     <hr style="border:1px dashed #000; margin:8px 0">${detHTML}<hr style="border:1px dashed #000; margin:8px 0">
-                    <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>Q${(parseFloat(v.total)||0).toFixed(2)}</span></div>
-                    ${v.es_credito ? `<div style="display:flex;justify-content:space-between;font-size:10px;"><span>ANTICIPO:</span><span>Q${(parseFloat(v.pagado_inicial)||0).toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;font-size:10px;"><span>SALDO:</span><span>Q${Math.max(0,(v.total||0)-(v.pagado_inicial||0)).toFixed(2)}</span></div>` : `<div style="display:flex;justify-content:space-between;font-size:10px;"><span>EFECTIVO:</span><span>Q${(parseFloat(v.pago)||0).toFixed(2)}</span></div>`}
-                    <br><center>${mensajeGracias}</center>
+                    ${totalesTerm}
+                    ${v.es_credito ? `<div style="margin-top:18px;text-align:center;font-size:9.5px;">______________________<br>FIRMA RECIBIDO</div>` : ''}
+                    <br><center>${escaparAtributoHtml(mensajeGracias)}</center>
                 </div>`;
             }
             ejecutarImpresionSegura();
@@ -3774,7 +4803,7 @@
                             const c = ch.val();
                             if (!coincideAnio(c)) return;
                             const saldo = parseFloat(c.saldo) || 0;
-                            if (saldo <= 0.009 || c.estado === 'PAGADO') {
+                            if (saldo <= 0.009 || c.estado === 'PAGADO' || c.estado === 'ANULADO') {
                                 updates[`${db.ruta_historial}creditos/${ch.key}`] = null;
                                 conteoCredPagados++;
                             } else {
