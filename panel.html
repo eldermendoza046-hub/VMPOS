@@ -47,93 +47,88 @@
 
     <div class="max-w-6xl mx-auto">
         <!-- Encabezado -->
-        <header class="flex justify-between items-center bg-gray-800 p-6 rounded-2xl shadow-xl mb-6 border border-gray-700">
+        <header class="flex flex-wrap justify-between items-center gap-4 bg-gray-800 p-6 rounded-2xl shadow-xl mb-6 border border-gray-700">
             <div>
                 <h1 class="text-3xl font-black text-blue-400 uppercase italic tracking-widest">Súper Admin</h1>
-                <p class="text-gray-400 text-sm font-bold">Gestión de Clientes y Suscripciones POS</p>
+                <p class="text-gray-400 text-sm font-bold">Gestión de Clientes, Suscripciones Mensuales y Licencias Perpetuas</p>
             </div>
-            <div class="flex gap-4 items-center">
+            <div class="flex gap-3 items-center flex-wrap">
                 <button onclick="cerrarSesionAdmin()" class="bg-red-900/40 hover:bg-red-600 text-red-400 hover:text-white px-4 py-2 rounded-lg font-black text-xs uppercase border border-red-800 transition">Cerrar Sesión</button>
                 <div class="bg-gray-900 px-4 py-2 rounded-lg border border-gray-700 text-center">
-                    <p class="text-[10px] text-gray-500 uppercase font-black">Clientes Activos</p>
+                    <p class="text-[10px] text-gray-500 uppercase font-black">Activos</p>
                     <p id="contador-clientes" class="text-2xl font-black text-green-400">0</p>
+                </div>
+                <div class="bg-gray-900 px-4 py-2 rounded-lg border border-purple-700/60 text-center">
+                    <p class="text-[10px] text-purple-400 uppercase font-black">♾️ Perpetuos</p>
+                    <p id="contador-perpetuos" class="text-2xl font-black text-purple-300">0</p>
                 </div>
             </div>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
- <!-- Formulario Nuevo Cliente -->
-<div class="bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700 h-fit">
-    <h2 class="text-xl font-black mb-4 text-white uppercase italic">➕ Alta de Nuevo Cliente</h2>
-    
-    <div class="space-y-4 font-bold text-xs">
-        <div>
-            <label class="text-gray-400 uppercase">ID Único (Sin espacios, ej: ferreteria_sol)</label>
-            <input type="text" id="cli-id" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500" placeholder="ID del sistema">
-        </div>
-        <div>
-            <label class="text-gray-400 uppercase">Nombre Comercial del Negocio</label>
-            <input type="text" id="cli-nombre" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500 uppercase" placeholder="Ej: Ferretería El Sol">
-        </div>
-        <div>
-            <label class="text-gray-400 uppercase">Correo (Para Iniciar Sesión)</label>
-            <input type="email" id="cli-correo" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500" placeholder="correo@empresa.com">
-        </div>
-        <div>
-            <label class="text-gray-400 uppercase">Contraseña (Mín 6 Caracteres)</label>
-            <input type="password" id="cli-pass" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500" placeholder="••••••••">
-        </div>
-        <div>
-            <label class="text-gray-400 uppercase text-yellow-400">Fecha Límite de Pago (Corte)</label>
-            <input type="date" id="cli-fecha" class="w-full p-3 bg-gray-900 border border-yellow-600 rounded-xl text-yellow-400 outline-none focus:border-yellow-400">
-        </div>
-
-        <!-- 🔥 NUEVA SECCIÓN FEL (Oculta por defecto) 🔥 -->
-        <div class="border border-gray-600 p-4 rounded-xl mt-2 bg-gray-900/50">
-            <label class="flex items-center gap-2 cursor-pointer text-blue-400 uppercase font-black">
-                <input type="checkbox" id="check-fel" onchange="document.getElementById('campos-fel').style.display = this.checked ? 'block' : 'none'" class="w-4 h-4 accent-blue-500">
-                Activar Facturación (FEL)
-            </label>
-            
-            <div id="campos-fel" style="display: none;" class="mt-4 space-y-3">
-                <div>
-                    <label class="text-gray-500 uppercase text-[10px]">NIT Emisor (Sin guiones)</label>
-                    <input type="text" id="fel-nit" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white outline-none focus:border-blue-500" placeholder="Ej: 12345678">
-                </div>
-                <div>
-                    <label class="text-gray-500 uppercase text-[10px]">Certificador Autorizado</label>
-                    <select id="fel-certificador" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white outline-none focus:border-blue-500 uppercase">
-                        <option value="INFILE">Infile</option>
-                        <option value="MEGAPRINT">Megaprint</option>
-                        <option value="SAT">SAT (Gratuito)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="text-gray-500 uppercase text-[10px]">Token / Firma (Llave API)</label>
-                    <input type="password" id="fel-token" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-lg text-white outline-none focus:border-blue-500" placeholder="Pega el token aquí...">
+            <!-- Formulario Nuevo Cliente -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700 h-fit">
+                <h2 class="text-xl font-black mb-4 text-white uppercase italic">➕ Alta de Nuevo Cliente</h2>
+                
+                <div class="space-y-4 font-bold text-xs">
+                    <div>
+                        <label class="text-gray-400 uppercase">ID Único (Sin espacios, ej: ferreteria_sol)</label>
+                        <input type="text" id="cli-id" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500" placeholder="ID del sistema">
+                    </div>
+                    <div>
+                        <label class="text-gray-400 uppercase">Nombre Comercial del Negocio</label>
+                        <input type="text" id="cli-nombre" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500 uppercase" placeholder="Ej: Ferretería El Sol">
+                    </div>
+                    <div>
+                        <label class="text-gray-400 uppercase">Correo (Para Iniciar Sesión)</label>
+                        <input type="email" id="cli-correo" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500" placeholder="correo@empresa.com">
+                    </div>
+                    <div>
+                        <label class="text-gray-400 uppercase">Contraseña (Mín 6 Caracteres)</label>
+                        <input type="password" id="cli-pass" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-xl text-white outline-none focus:border-blue-500" placeholder="••••••••">
+                    </div>
+                    <div>
+                        <label class="text-gray-400 uppercase text-purple-300">Tipo de Licencia / Plan</label>
+                        <select id="cli-plan" onchange="togglePlanFormulario()" class="w-full p-3 bg-gray-900 border border-purple-500 rounded-xl text-white outline-none focus:border-purple-400 font-black">
+                            <option value="MENSUAL">📅 MENSUAL (Pago Recurrente)</option>
+                            <option value="PERPETUO">♾️ PERPETUO (Pago Único - Sin Vencimiento)</option>
+                        </select>
+                    </div>
+                    <div id="bloque-fecha-corte">
+                        <label class="text-gray-400 uppercase text-yellow-400">Fecha Límite de Pago (Corte)</label>
+                        <input type="date" id="cli-fecha" class="w-full p-3 bg-gray-900 border border-yellow-600 rounded-xl text-yellow-400 outline-none focus:border-yellow-400">
+                    </div>
+                    <div id="aviso-perpetuo" class="hidden bg-purple-900/40 border border-purple-500/60 text-purple-200 p-3 rounded-xl text-[11px] leading-relaxed">
+                        ♾️ <b>Licencia Perpetua (Pago Único):</b> Esta cuenta no vencerá ni se suspenderá automáticamente por fecha. Seguirá disponible el botón manual de suspender si algún día lo necesitas.
+                    </div>
+                    <button onclick="crearCliente()" id="btn-crear" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-black uppercase transition-colors shadow-lg mt-2">Crear y Activar Cliente</button>
                 </div>
             </div>
-        </div>
-        <!-- FIN SECCIÓN FEL -->
-
-        <button onclick="crearCliente()" id="btn-crear" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-black uppercase transition-colors shadow-lg mt-2">Crear y Activar Cliente</button>
-    </div>
-</div>
-
 
             <!-- Lista de Clientes -->
             <div class="lg:col-span-2 bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700">
-                <h2 class="text-xl font-black mb-4 text-white uppercase italic">🏢 Directorio de Suscripciones</h2>
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                    <h2 class="text-xl font-black text-white uppercase italic">🏢 Directorio de Suscripciones</h2>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <input type="text" id="filtro-busqueda" oninput="renderTabla()" placeholder="🔍 Buscar negocio..." class="flex-1 sm:w-44 px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-xs font-bold text-white outline-none focus:border-blue-500">
+                        <select id="filtro-plan" onchange="renderTabla()" class="px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-xs font-black text-white outline-none focus:border-blue-500">
+                            <option value="TODOS">Todos</option>
+                            <option value="MENSUAL">📅 Mensuales</option>
+                            <option value="PERPETUO">♾️ Perpetuos</option>
+                            <option value="BLOQUEADOS">🔴 Vencidos / Susp.</option>
+                        </select>
+                    </div>
+                </div>
                 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
                         <thead class="text-gray-400 uppercase font-black border-b border-gray-700 text-[10px]">
                             <tr>
                                 <th class="pb-3">Negocio / ID</th>
-                                <th class="pb-3 text-center">Estado</th>
+                                <th class="pb-3 text-center">Estado / Plan</th>
                                 <th class="pb-3 text-center">Vencimiento</th>
-                                <th class="pb-3 text-right">Renovar (+30 Días)</th>
+                                <th class="pb-3 text-right">Cobro / Plan</th>
                                 <th class="pb-3 text-center">Gestión</th>
                             </tr>
                         </thead>
@@ -147,8 +142,51 @@
     </div>
 
     <script>
+        // Fecha estándar lejana para licencias perpetuas: garantiza 100% compatibilidad con todos tus POS actuales sin modificarles nada
+        const FECHA_PERPETUA = "2099-12-31";
+
         // --- BASE DE DATOS LOCAL PARA REFRESCO INSTANTÁNEO ---
         let suscripcionesGlobal = {};
+
+        function esPlanPerpetuo(datos) {
+            if (!datos) return false;
+            return datos.tipo_plan === 'PERPETUO'
+                || datos.es_perpetuo === true
+                || String(datos.fecha_vencimiento || '').startsWith('2099-');
+        }
+
+        function fechaMasUnMesISO(fechaBase = new Date()) {
+            const d = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), fechaBase.getDate());
+            d.setMonth(d.getMonth() + 1);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function escaparHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function togglePlanFormulario() {
+            const plan = document.getElementById('cli-plan').value;
+            const esPerp = plan === 'PERPETUO';
+            document.getElementById('bloque-fecha-corte').classList.toggle('hidden', esPerp);
+            document.getElementById('aviso-perpetuo').classList.toggle('hidden', !esPerp);
+            const btn = document.getElementById('btn-crear');
+            if (!btn.disabled) {
+                btn.innerText = esPerp ? "CREAR CLIENTE PERPETUO (PAGO ÚNICO)" : "CREAR Y ACTIVAR CLIENTE";
+                btn.classList.toggle('bg-purple-600', esPerp);
+                btn.classList.toggle('hover:bg-purple-700', esPerp);
+                btn.classList.toggle('bg-blue-600', !esPerp);
+                btn.classList.toggle('hover:bg-blue-700', !esPerp);
+            }
+        }
 
         function sysToast(mensaje, tipo = 'success') {
             const toast = document.createElement('div');
@@ -166,16 +204,17 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const hoy = new Date();
-            hoy.setMonth(hoy.getMonth() + 1);
-            document.getElementById('cli-fecha').value = hoy.toISOString().split('T')[0];
+            document.getElementById('cli-fecha').value = fechaMasUnMesISO();
+            togglePlanFormulario();
 
             auth.onAuthStateChanged((user) => {
                 if (user) {
                     document.getElementById('login-modal').style.display = 'none';
+                    document.getElementById('btn-login').innerText = "ENTRAR AL PANEL";
                     cargarDatos();
                 } else {
                     document.getElementById('login-modal').style.display = 'flex';
+                    document.getElementById('btn-login').innerText = "ENTRAR AL PANEL";
                 }
             });
         });
@@ -198,6 +237,8 @@
             auth.signOut().then(() => {
                 suscripcionesGlobal = {};
                 document.getElementById('lista-clientes').innerHTML = '';
+                document.getElementById('contador-clientes').innerText = "0";
+                document.getElementById('contador-perpetuos').innerText = "0";
                 sysToast("✅ Sesión cerrada correctamente.");
             });
         }
@@ -216,72 +257,119 @@
             
             if (Object.keys(suscripcionesGlobal).length === 0) {
                 document.getElementById('contador-clientes').innerText = "0";
+                document.getElementById('contador-perpetuos').innerText = "0";
                 tabla.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-500 font-bold">No tienes clientes registrados aún.</td></tr>';
                 return;
             }
 
             let activos = 0;
+            let totalPerpetuos = 0;
             const hoy = new Date();
             hoy.setHours(0,0,0,0);
+
+            const q = (document.getElementById('filtro-busqueda')?.value || '').trim().toLowerCase();
+            const filtroPlan = document.getElementById('filtro-plan')?.value || 'TODOS';
 
             let htmlContent = '';
             let autoBloqueosPendientes = {};
 
             Object.entries(suscripcionesGlobal).forEach(([id, datos]) => {
+                if (!datos) return;
+                const perpetuo = esPlanPerpetuo(datos);
                 let fechaCorte = hoy;
-                if (datos.fecha_vencimiento) {
-                    const parts = datos.fecha_vencimiento.split('-');
-                    fechaCorte = new Date(parts[0], parts[1]-1, parts[2]);
+                let diasRestantes = 0;
+
+                if (!perpetuo) {
+                    if (datos.fecha_vencimiento) {
+                        const parts = datos.fecha_vencimiento.split('-');
+                        fechaCorte = new Date(parts[0], parts[1]-1, parts[2]);
+                    }
+                    diasRestantes = Math.ceil((fechaCorte - hoy) / (1000 * 60 * 60 * 24));
                 }
-                
-                const diasRestantes = Math.ceil((fechaCorte - hoy) / (1000 * 60 * 60 * 24));
-                
+
+                const estaSuspendido = datos.estado === 'BLOQUEADO';
+                const estaVencido = !perpetuo && diasRestantes < 0;
+
+                // Contadores globales (sin depender del filtro visual)
+                if (!estaSuspendido && !estaVencido) {
+                    activos++;
+                    if (perpetuo) totalPerpetuos++;
+                }
+
+                // Auto-bloqueo solo para planes MENSUALES vencidos (nunca para perpetuos)
+                if (estaVencido && !estaSuspendido) {
+                    autoBloqueosPendientes[`suscripciones/${id}/estado`] = 'BLOQUEADO';
+                }
+
+                // Filtros visuales
+                if (filtroPlan === 'PERPETUO' && !perpetuo) return;
+                if (filtroPlan === 'MENSUAL' && perpetuo) return;
+                if (filtroPlan === 'BLOQUEADOS' && !(estaSuspendido || estaVencido)) return;
+                if (q) {
+                    const texto = `${id} ${datos.nombre_negocio || ''} ${datos.email || ''}`.toLowerCase();
+                    if (!texto.includes(q)) return;
+                }
+
                 let estadoHTML = '';
                 let colorFondo = '';
 
-                // Reglas visuales
-                if (datos.estado === 'BLOQUEADO') {
+                if (estaSuspendido) {
                     estadoHTML = `<span class="bg-red-900/50 text-red-500 px-3 py-1 rounded-full text-[9px] border border-red-700 font-black animate-pulse">🔴 SUSPENDIDO</span>`;
+                    if (perpetuo) estadoHTML += `<div class="text-[9px] text-purple-300 font-bold mt-1">♾️ Plan Perpetuo</div>`;
                     colorFondo = 'bg-red-900/10';
-                } else if (diasRestantes < 0) {
+                } else if (perpetuo) {
+                    estadoHTML = `<span class="bg-purple-900/60 text-purple-300 px-3 py-1 rounded-full text-[9px] border border-purple-500 font-black">♾️ PERPETUO</span>`;
+                    colorFondo = 'bg-purple-900/10';
+                } else if (estaVencido) {
                     estadoHTML = `<span class="bg-red-900/50 text-red-500 px-3 py-1 rounded-full text-[9px] border border-red-700 font-black animate-pulse">🔴 VENCIDO (${Math.abs(diasRestantes)} Días)</span>`;
                     colorFondo = 'bg-red-900/20';
-                    if (datos.estado !== 'BLOQUEADO') autoBloqueosPendientes[`suscripciones/${id}/estado`] = 'BLOQUEADO';
                 } else if (diasRestantes <= 3) {
                     estadoHTML = `<span class="bg-yellow-900/50 text-yellow-500 px-3 py-1 rounded-full text-[9px] border border-yellow-700 font-black">⚠️ PAGO PRÓXIMO (${diasRestantes} Días)</span>`;
-                    activos++;
                 } else {
                     estadoHTML = `<span class="bg-green-900/50 text-green-400 px-3 py-1 rounded-full text-[9px] border border-green-700 font-black">🟢 ACTIVO</span>`;
-                    activos++;
                 }
 
-                const btnBloqueo = datos.estado === 'BLOQUEADO' || diasRestantes < 0 
-                    ? `<button onclick="cambiarEstado('${id}', 'ACTIVO', ${diasRestantes})" class="text-green-500 hover:bg-green-900/50 px-3 py-2 rounded-lg font-black text-xs transition border border-transparent hover:border-green-800">Reactivar</button>`
-                    : `<button onclick="cambiarEstado('${id}', 'BLOQUEADO', ${diasRestantes})" class="text-red-500 hover:bg-red-900/50 px-3 py-2 rounded-lg font-black text-xs transition border border-transparent hover:border-red-800">Suspender</button>`;
+                const vencimientoHTML = perpetuo
+                    ? `<span class="text-purple-300 font-black text-xs">SIN VENCIMIENTO</span><div class="text-[9px] text-gray-400">Pago Único</div>`
+                    : `<span class="font-bold text-gray-300 text-xs">${escaparHtml(datos.fecha_vencimiento || '---')}</span>`;
+
+                const accionesCobroHTML = perpetuo
+                    ? `<button onclick="cambiarPlan('${escaparHtml(id)}', 'MENSUAL')" class="bg-gray-700/60 hover:bg-yellow-600 text-gray-300 hover:text-white border border-gray-600 hover:border-yellow-500 px-3 py-1 rounded text-[10px] font-black transition uppercase" title="Cambiar a suscripción mensual con fecha de corte">
+                            📅 A Mensual
+                       </button>`
+                    : `<div class="flex justify-end gap-1.5">
+                            <button onclick="renovarMes('${escaparHtml(id)}', '${escaparHtml(datos.fecha_vencimiento || '')}')" class="bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-600 px-2.5 py-1 rounded text-[10px] font-black transition uppercase">
+                                💸 Pagar Mes
+                            </button>
+                            <button onclick="cambiarPlan('${escaparHtml(id)}', 'PERPETUO')" class="bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500 px-2 py-1 rounded text-[10px] font-black transition uppercase" title="Convertir a licencia perpetua (pago único)">
+                                ♾️ Perpetuo
+                            </button>
+                       </div>`;
+
+                const btnBloqueo = estaSuspendido || estaVencido
+                    ? `<button onclick="cambiarEstado('${escaparHtml(id)}', 'ACTIVO', ${perpetuo ? 9999 : diasRestantes}, ${perpetuo})" class="text-green-500 hover:bg-green-900/50 px-3 py-2 rounded-lg font-black text-xs transition border border-transparent hover:border-green-800">Reactivar</button>`
+                    : `<button onclick="cambiarEstado('${escaparHtml(id)}', 'BLOQUEADO', ${perpetuo ? 9999 : diasRestantes}, ${perpetuo})" class="text-red-500 hover:bg-red-900/50 px-3 py-2 rounded-lg font-black text-xs transition border border-transparent hover:border-red-800">Suspender</button>`;
 
                 htmlContent += `
                     <tr class="${colorFondo} hover:bg-gray-700/30 transition-colors">
                         <td class="py-4">
-                            <p class="font-black text-white text-sm">${datos.nombre_negocio}</p>
-                            <p class="text-[10px] text-gray-400 font-mono">${id} | ${datos.email}</p>
+                            <p class="font-black text-white text-sm">${escaparHtml(datos.nombre_negocio)}</p>
+                            <p class="text-[10px] text-gray-400 font-mono">${escaparHtml(id)} | ${escaparHtml(datos.email)}</p>
                         </td>
                         <td class="py-4 text-center">${estadoHTML}</td>
-                        <td class="py-4 text-center font-bold text-gray-300 text-xs">${datos.fecha_vencimiento}</td>
-                        <td class="py-4 text-right">
-                            <button onclick="renovarMes('${id}', '${datos.fecha_vencimiento}')" class="bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-600 px-3 py-1 rounded text-[10px] font-black transition uppercase">
-                                💸 Pagar Mes
-                            </button>
-                        </td>
+                        <td class="py-4 text-center">${vencimientoHTML}</td>
+                        <td class="py-4 text-right">${accionesCobroHTML}</td>
                         <td class="py-4 text-center flex justify-center items-center gap-1">
                             ${btnBloqueo}
-                            <button onclick="eliminarClienteCompleto('${id}', '${datos.nombre_negocio}')" class="text-gray-500 hover:text-red-500 hover:bg-red-900/20 p-2 rounded-lg font-black text-xs transition" title="Eliminar definitivamente">🗑️</button>
+                            <button onclick="eliminarClienteCompleto('${escaparHtml(id)}')" class="text-gray-500 hover:text-red-500 hover:bg-red-900/20 p-2 rounded-lg font-black text-xs transition" title="Eliminar definitivamente">🗑️</button>
                         </td>
                     </tr>
                 `;
             });
 
-            tabla.innerHTML = htmlContent;
+            tabla.innerHTML = htmlContent || '<tr><td colspan="5" class="text-center py-6 text-gray-500 font-bold">No hay clientes que coincidan con este filtro.</td></tr>';
             document.getElementById('contador-clientes').innerText = activos;
+            document.getElementById('contador-perpetuos').innerText = totalPerpetuos;
 
             // Bloqueos automáticos de fondo sin interrumpir la vista
             if (Object.keys(autoBloqueosPendientes).length > 0) {
@@ -290,15 +378,15 @@
         }
 
         // 🔥 FUNCIONES CON ACTUALIZACIÓN "OPTIMISTA" (TODO OCURRE ADENTRO AL INSTANTE) 🔥
-        function cambiarEstado(id, nuevoEstado, diasRestantes) {
-            if (nuevoEstado === 'ACTIVO' && diasRestantes < 0) {
-                return sysToast("❌ <b>¡DENEGADO!</b> El cliente está vencido. Debes dar clic en 'Pagar Mes'.", 'error');
+        function cambiarEstado(id, nuevoEstado, diasRestantes, esPerpetuo = false) {
+            if (nuevoEstado === 'ACTIVO' && !esPerpetuo && diasRestantes < 0) {
+                return sysToast("❌ <b>¡DENEGADO!</b> El cliente está vencido. Debes dar clic en 'Pagar Mes' o pasarlo a 'Perpetuo'.", 'error');
             }
             
             let accion = nuevoEstado === 'BLOQUEADO' ? 'SUSPENDER' : 'REACTIVAR';
             if(!confirm(`¿Seguro que deseas ${accion} a este cliente?`)) return;
 
-            // 1. FORZAMOS EL CAMBIO EN LA PANTALLA AL INSTANTE (Magia pura)
+            // 1. FORZAMOS EL CAMBIO EN LA PANTALLA AL INSTANTE
             if (suscripcionesGlobal[id]) {
                 suscripcionesGlobal[id].estado = nuevoEstado;
                 renderTabla();
@@ -312,132 +400,157 @@
             });
         }
 
-        function renovarMes(id, fechaActual) {
-            if(!confirm("¿Confirmas que el cliente ya pagó? Esto sumará 30 días a su fecha de corte y lo activará automáticamente.")) return;
+        function cambiarPlan(id, nuevoPlan) {
+            const datos = suscripcionesGlobal[id];
+            if (!datos) return;
+            const nombre = datos.nombre_negocio || id;
 
-            const parts = fechaActual.split('-');
-            let fechaObj = new Date(parts[0], parts[1]-1, parts[2]);
-            fechaObj.setMonth(fechaObj.getMonth() + 1);
-            
-            let year = fechaObj.getFullYear();
-            let month = String(fechaObj.getMonth() + 1).padStart(2, '0');
-            let day = String(fechaObj.getDate()).padStart(2, '0');
-            let nuevaFecha = `${year}-${month}-${day}`;
+            if (nuevoPlan === 'PERPETUO') {
+                if (!confirm(`♾️ ¿Convertir a "${nombre}" en LICENCIA PERPETUA (Pago Único)?\n\nYa no tendrá vencimiento mensual ni cortes automáticos y quedará ACTIVO de inmediato.`)) return;
+
+                const cambios = {
+                    tipo_plan: 'PERPETUO',
+                    es_perpetuo: true,
+                    fecha_vencimiento: FECHA_PERPETUA,
+                    estado: 'ACTIVO'
+                };
+                Object.assign(suscripcionesGlobal[id], cambios);
+                renderTabla();
+
+                database.ref(`suscripciones/${id}`).update(cambios).then(() => {
+                    sysToast(`♾️ ¡Listo! "${escaparHtml(nombre)}" ahora tiene LICENCIA PERPETUA.`);
+                }).catch(err => sysToast("❌ Error al cambiar plan: " + err.message, 'error'));
+            } else {
+                const fechaSugerida = fechaMasUnMesISO();
+                const fechaNueva = prompt(
+                    `📅 ¿Pasar a "${nombre}" a PLAN MENSUAL?\n\nIngresa la nueva fecha límite de pago (formato AAAA-MM-DD):`,
+                    fechaSugerida
+                );
+                if (!fechaNueva) return;
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaNueva.trim())) {
+                    return sysToast("❌ Formato de fecha inválido. Usa AAAA-MM-DD (ej: 2027-01-22).", 'warning');
+                }
+
+                const cambios = {
+                    tipo_plan: 'MENSUAL',
+                    es_perpetuo: false,
+                    fecha_vencimiento: fechaNueva.trim(),
+                    estado: 'ACTIVO'
+                };
+                Object.assign(suscripcionesGlobal[id], cambios);
+                renderTabla();
+
+                database.ref(`suscripciones/${id}`).update(cambios).then(() => {
+                    sysToast(`📅 "${escaparHtml(nombre)}" pasó a Plan Mensual (corte: ${fechaNueva.trim()}).`);
+                }).catch(err => sysToast("❌ Error al cambiar plan: " + err.message, 'error'));
+            }
+        }
+
+        function renovarMes(id, fechaActual) {
+            const hoy = new Date();
+            hoy.setHours(0,0,0,0);
+            let base = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+            if (fechaActual && /^\d{4}-\d{2}-\d{2}$/.test(fechaActual)) {
+                const parts = fechaActual.split('-');
+                const fAct = new Date(parts[0], parts[1]-1, parts[2]);
+                if (fAct > hoy) base = fAct;
+            }
+            const nuevaFecha = fechaMasUnMesISO(base);
+
+            if(!confirm(`¿Confirmas que el cliente ya pagó?\n\nNueva fecha de corte: ${nuevaFecha}\nEl cliente quedará ACTIVO automáticamente.`)) return;
 
             // 1. FORZAMOS EL CAMBIO EN LA PANTALLA AL INSTANTE
             if (suscripcionesGlobal[id]) {
                 suscripcionesGlobal[id].fecha_vencimiento = nuevaFecha;
                 suscripcionesGlobal[id].estado = 'ACTIVO';
+                suscripcionesGlobal[id].tipo_plan = 'MENSUAL';
+                suscripcionesGlobal[id].es_perpetuo = false;
                 renderTabla();
             }
 
             // 2. Avisamos a Firebase
             database.ref(`suscripciones/${id}`).update({
                 fecha_vencimiento: nuevaFecha,
-                estado: 'ACTIVO'
+                estado: 'ACTIVO',
+                tipo_plan: 'MENSUAL',
+                es_perpetuo: false
             }).then(() => {
-                sysToast("✅ Pago registrado. Se sumaron 30 días y el cliente está ACTIVO.");
+                sysToast(`✅ Pago registrado. Nuevo corte: ${nuevaFecha}.`);
             });
         }
 
         function crearCliente() {
-    const id = document.getElementById('cli-id').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-    const nombre = document.getElementById('cli-nombre').value.trim().toUpperCase();
-    const email = document.getElementById('cli-correo').value.trim().toLowerCase();
-    const pass = document.getElementById('cli-pass').value.trim();
-    const fecha = document.getElementById('cli-fecha').value;
+            const id = document.getElementById('cli-id').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+            const nombre = document.getElementById('cli-nombre').value.trim().toUpperCase();
+            const email = document.getElementById('cli-correo').value.trim().toLowerCase();
+            const pass = document.getElementById('cli-pass').value.trim();
+            const plan = document.getElementById('cli-plan').value;
+            const esPerp = plan === 'PERPETUO';
+            const fecha = esPerp ? FECHA_PERPETUA : document.getElementById('cli-fecha').value;
 
-    // 🔥 CAPTURA DE DATOS FEL 🔥
-    const usaFel = document.getElementById('check-fel').checked ? "SI" : "NO";
-    const felNit = usaFel === "SI" ? document.getElementById('fel-nit').value.trim() : "";
-    const felCertificador = usaFel === "SI" ? document.getElementById('fel-certificador').value : "INFILE";
-    const felToken = usaFel === "SI" ? document.getElementById('fel-token').value.trim() : "";
+            if (!id || !nombre || !email || !pass || (!esPerp && !fecha)) return sysToast("❌ Llena todos los campos.", 'warning');
+            if (pass.length < 6) return sysToast("❌ La contraseña debe tener al menos 6 caracteres.", 'warning');
 
-    if (!id || !nombre || !email || !pass || !fecha) return sysToast("❌ Llena todos los campos.", 'warning');
-    if (pass.length < 6) return sysToast("❌ La contraseña debe tener al menos 6 caracteres.", 'warning');
+            const btn = document.getElementById('btn-crear');
+            btn.innerText = "CREANDO...";
+            btn.disabled = true;
 
-    const btn = document.getElementById('btn-crear');
-    btn.innerText = "CREANDO...";
-    btn.disabled = true;
+            const nuevoCliente = {
+                nombre_negocio: nombre,
+                email: email,
+                tipo_plan: plan,
+                es_perpetuo: esPerp,
+                fecha_vencimiento: fecha,
+                estado: "ACTIVO",
+                fecha_creacion: new Date().toISOString()
+            };
 
-    secondaryApp.auth().setPersistence(firebase.auth.Auth.Persistence.NONE)
-    .then(() => {
-        return secondaryApp.auth().createUserWithEmailAndPassword(email, pass);
-    })
-    .then(() => {
-        const nuevoCliente = {
-            nombre_negocio: nombre, email: email, fecha_vencimiento: fecha, estado: "ACTIVO", fecha_creacion: new Date().toISOString()
-        };
-
-        database.ref(`suscripciones/${id}`).set(nuevoCliente).then(() => {
-            database.ref(`clientes_datos/${id}/config`).set({
-                nombre_tienda: nombre, 
-                mensaje_ticket: "¡GRACIAS POR SU COMPRA!", 
-                desc_activo: "NO", 
-                tamano_ticket: "72mm",
-                // 🔥 SE GUARDAN LOS DATOS DE FACTURACIÓN AQUÍ 🔥
-                emite_fel: usaFel,
-                fel_nit: felNit,
-                fel_certificador: felCertificador,
-                fel_token: felToken
-            }).then(() => {
-                sysToast(`✅ ¡Éxito! El cliente ${nombre} ha sido creado.`);
-                
-                // Limpieza de campos generales
-                document.getElementById('cli-id').value = '';
-                document.getElementById('cli-nombre').value = '';
-                document.getElementById('cli-correo').value = '';
-                document.getElementById('cli-pass').value = '';
-                
-                // 🔥 Limpieza de campos FEL 🔥
-                document.getElementById('check-fel').checked = false;
-                document.getElementById('campos-fel').style.display = 'none';
-                document.getElementById('fel-nit').value = '';
-                document.getElementById('fel-token').value = '';
-                
-                btn.innerText = "CREAR Y ACTIVAR CLIENTE";
+            const restaurarBtn = () => {
                 btn.disabled = false;
-            });
-        }).catch(err => {
-            sysToast("❌ Error al guardar en base de datos.", 'error');
-            btn.innerText = "CREAR Y ACTIVAR CLIENTE";
-            btn.disabled = false;
-        });
-    })
-    .catch((error) => {
-        btn.innerText = "CREAR Y ACTIVAR CLIENTE";
-        btn.disabled = false;
-        if(error.code === 'auth/email-already-in-use') {
-            if(confirm("Este correo ya se había creado antes. ¿Deseas forzar la creación de la carpeta de este cliente ahora mismo?")) {
-                const nuevoCliente = { nombre_negocio: nombre, email: email, fecha_vencimiento: fecha, estado: "ACTIVO", fecha_creacion: new Date().toISOString() };
+                togglePlanFormulario();
+            };
+
+            secondaryApp.auth().setPersistence(firebase.auth.Auth.Persistence.NONE)
+            .then(() => {
+                return secondaryApp.auth().createUserWithEmailAndPassword(email, pass);
+            })
+            .then(() => {
                 database.ref(`suscripciones/${id}`).set(nuevoCliente).then(() => {
                     database.ref(`clientes_datos/${id}/config`).set({
-                        nombre_tienda: nombre, 
-                        mensaje_ticket: "¡GRACIAS POR SU COMPRA!", 
-                        desc_activo: "NO", 
-                        tamano_ticket: "72mm",
-                        // 🔥 También se guardan si se fuerza la creación 🔥
-                        emite_fel: usaFel,
-                        fel_nit: felNit,
-                        fel_certificador: felCertificador,
-                        fel_token: felToken
+                        nombre_tienda: nombre, mensaje_ticket: "¡GRACIAS POR SU COMPRA!", desc_activo: "NO", tamano_ticket: "72mm"
                     }).then(() => {
-                        sysToast("✅ ¡Carpeta forzada y creada con éxito!");
-                        document.getElementById('check-fel').checked = false;
-                        document.getElementById('campos-fel').style.display = 'none';
-                        document.getElementById('fel-nit').value = '';
-                        document.getElementById('fel-token').value = '';
+                        sysToast(`✅ ¡Éxito! ${nombre} creado (${esPerp ? '♾️ LICENCIA PERPETUA' : '📅 PLAN MENSUAL'}).`);
+                        document.getElementById('cli-id').value = '';
+                        document.getElementById('cli-nombre').value = '';
+                        document.getElementById('cli-correo').value = '';
+                        document.getElementById('cli-pass').value = '';
+                        document.getElementById('cli-plan').value = 'MENSUAL';
+                        document.getElementById('cli-fecha').value = fechaMasUnMesISO();
+                        restaurarBtn();
                     });
+                }).catch(err => {
+                    sysToast("❌ Error al guardar en base de datos.", 'error');
+                    restaurarBtn();
                 });
-            }
-        } else {
-            sysToast("❌ Error de Firebase: " + error.message, 'error');
+            })
+            .catch((error) => {
+                restaurarBtn();
+                if(error.code === 'auth/email-already-in-use') {
+                    if(confirm("Este correo ya se había creado antes. ¿Deseas forzar la creación de la carpeta de este cliente ahora mismo?")) {
+                        database.ref(`suscripciones/${id}`).set(nuevoCliente).then(() => {
+                            database.ref(`clientes_datos/${id}/config`).set({
+                                nombre_tienda: nombre, mensaje_ticket: "¡GRACIAS POR SU COMPRA!", desc_activo: "NO", tamano_ticket: "72mm"
+                            }).then(() => sysToast(`✅ ¡Carpeta forzada y creada con éxito (${esPerp ? '♾️ PERPETUO' : '📅 MENSUAL'})!`));
+                        });
+                    }
+                } else {
+                    sysToast("❌ Error de Firebase: " + error.message, 'error');
+                }
+            });
         }
-    });
-}
 
-
-        function eliminarClienteCompleto(id, nombre) {
+        function eliminarClienteCompleto(id) {
+            const nombre = suscripcionesGlobal[id]?.nombre_negocio || id;
             let codigoConfirmacion = prompt(`⚠️ ¡PELIGRO DE BORRADO IRREVERSIBLE! ⚠️\n\nEstás a punto de borrar para siempre TODO el inventario de "${nombre}".\n\nSi estás absolutamente seguro, escribe la palabra BORRAR en mayúsculas:`);
             
             if (codigoConfirmacion === "BORRAR") {
@@ -445,7 +558,7 @@
                     database.ref(`suscripciones/${id}`).remove(),
                     database.ref(`clientes_datos/${id}`).remove()
                 ]).then(() => {
-                    sysToast(`✅ Datos del cliente "${nombre}" eliminados por completo.`);
+                    sysToast(`✅ Datos del cliente "${escaparHtml(nombre)}" eliminados por completo.`);
                 }).catch(err => {
                     sysToast("❌ Ocurrió un error al intentar borrar.", 'error');
                 });
